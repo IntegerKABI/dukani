@@ -1,0 +1,41 @@
+Options -Indexes
+
+# Seuls index.php, le service worker, le manifeste et les ressources publiques sont accessibles depuis le web.
+RewriteEngine On
+# fichiers/ : photos et justificatifs, servis aux personnes autorisées par index.php (?page=fichier).
+RewriteRule ^(config|core|models|controllers|views|sql|scripts|tests|docs|fichiers|sauvegardes|bureau)(/|$) - [F,L,NC]
+RewriteRule (^|/)\. - [F,L]
+RewriteRule \.(md|sql|log|txt|json|bak|old|orig|swp|ini|sh|dist|lock|gz|zip)$ - [F,L,NC]
+# Aucun autre script PHP qu'index.php n'est exécutable depuis le web (fichier ajouté par erreur, copie de sauvegarde…).
+RewriteCond %{REQUEST_URI} !(^|/)index\.php$ [NC]
+RewriteRule \.(php|phtml|phar|inc)$ - [F,L,NC]
+
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Fichiers servis sans passer par index.php (qui envoie lui-même ses en-têtes de sécurité).
+    <FilesMatch "\.(svg|css|js|png|jpe?g|webp|ico|webmanifest)$">
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+    # Le service worker doit toujours être relu : il décide de ce qui reste en cache sur l'appareil.
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml application/manifest+json
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+</IfModule>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dukani — boutique injoignable</title>
+    <link rel="stylesheet" href="pages.css">
+    <script src="pages.js" defer></script>
+</head>
+<body>
+<main class="carte">
+    <h1>Boutique injoignable</h1>
+    <p class="chapeau">Dukani n'arrive pas à joindre votre boutique. Rien n'est perdu : vos données sont sur le serveur.</p>
+    <ul class="liste">
+        <li>Vérifiez la connexion Internet de cet ordinateur (Wi-Fi, câble, forfait).</li>
+        <li>Si la boutique est sur un ordinateur du magasin, vérifiez qu'il est allumé.</li>
+        <li>Puis réessayez.</li>
+    </ul>
+    <p class="adresse">Adresse : <strong id="adresse-affichee"></strong></p>
+    <p class="detail" id="detail" hidden></p>
+    <div class="boutons">
+        <button type="button" id="reessayer">Réessayer</button>
+        <button type="button" id="changer" class="secondaire">Changer l'adresse</button>
+    </div>
+</main>
+</body>
+</html>

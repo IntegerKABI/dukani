@@ -1,0 +1,8 @@
+config/config.local.php
+config/*.local.txt
+*.log
+/fichiers/
+/sauvegardes/
+/bureau/node_modules/
+/bureau/dist/
+node_modules/

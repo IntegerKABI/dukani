@@ -1,0 +1,39 @@
+/* Dukani pour Windows — écrans locaux de l'enveloppe (réglage de l'adresse, boutique injoignable).
+   Mêmes couleurs que l'application (assets/css/app.css), sans rien charger d'Internet. */
+:root {
+    --bleu: #014086;
+    --bleu-fonce: #012E61;
+    --bleu-pale: #E6ECF3;
+    --encre: #212529;
+    --gris: #555555;
+    --gris-doux: #8A8A8A;
+    --bord: #DDDDDD;
+    --fond: #F1F1F1;
+    --danger: #B3261E;
+    --danger-fond: #FDECEA;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; place-items: center; padding: 24px; background: var(--fond); color: var(--encre);
+       font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+.carte { width: 100%; max-width: 520px; padding: 32px; border: 1px solid var(--bord); border-radius: 4px; background: #fff;
+         box-shadow: 0 8px 24px rgba(33, 37, 41, .08); }
+h1 { margin: 0 0 8px; font-size: 1.6rem; color: var(--bleu); }
+.chapeau { margin: 0 0 24px; color: var(--gris); }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--gris-doux); border-radius: 2px; font: inherit; color: inherit; }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--bleu); outline-offset: 2px; }
+.aide { margin: 8px 0 0; color: var(--gris); font-size: .875rem; }
+.message { margin: 16px 0 0; padding: 10px 12px; border-radius: 2px; background: var(--danger-fond); color: var(--danger); }
+button { min-height: 44px; margin-top: 20px; padding: 10px 20px; border: 0; border-radius: 2px; background: var(--bleu); color: #fff;
+         font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: var(--bleu-fonce); }
+button:disabled { opacity: .6; cursor: default; }
+button.secondaire { background: var(--bleu-pale); color: var(--bleu-fonce); }
+.boutons { display: flex; flex-wrap: wrap; gap: 12px; }
+.liste { margin: 0 0 20px; padding-left: 20px; }
+.liste li { margin-bottom: 6px; }
+.adresse { margin: 0; overflow-wrap: anywhere; }
+.detail { margin: 8px 0 0; color: var(--gris-doux); font-size: .8rem; overflow-wrap: anywhere; }
+code { padding: 1px 5px; border-radius: 4px; background: var(--fond); font-size: .9em; }
+[hidden] { display: none !important; }

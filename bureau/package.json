@@ -1,0 +1,59 @@
+{
+  "name": "dukani-bureau",
+  "productName": "Dukani",
+  "version": "1.0.0",
+  "description": "Dukani pour Windows : ouvre votre boutique Dukani dans une fenêtre dédiée.",
+  "author": "Les contributeurs de Dukani",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.3.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "org.dukani.bureau",
+    "productName": "Dukani",
+    "copyright": "Copyright (c) 2026 Les contributeurs de Dukani",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "prechargement.js",
+      "pages/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../assets/img/icone-512.png",
+        "to": "icone.png"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../assets/img/icone-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dukani",
+      "artifactName": "Dukani-Installation-${version}.${ext}",
+      "language": "1036"
+    }
+  }
+}

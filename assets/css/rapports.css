@@ -1,0 +1,28 @@
+/* Dukani — compléments des rapports (views/rapports/). Composants communs : app.css. */
+
+.rapports-section { margin-bottom: 32px; scroll-margin-top: 72px; }
+.rapports-section > .section-titre:first-child { margin-top: 0; }
+.rapports-section > .section-titre { flex-wrap: wrap; }
+.rapports-devise { margin-bottom: 24px; }
+
+/* Définition de l'indicateur, en une ligne d'aide sous le chiffre. */
+.rapports-definition { display: block; margin: 0; color: var(--gris); font-size: .78rem; line-height: 1.4; }
+.tuile .rapports-definition { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--bord); }
+.tuile-accent .rapports-definition { border-top-color: rgba(255, 255, 255, .25); color: var(--bleu-clair); }
+.tuile-alerte .rapports-definition { border-top-color: rgba(138, 87, 0, .2); color: var(--alerte); }
+.tuile-danger .rapports-definition { border-top-color: rgba(180, 35, 24, .2); color: var(--danger); }
+/* Les tuiles des rapports portent une phrase : une par ligne sur téléphone, colonnes plus larges ensuite. */
+.rapports-tuiles { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .rapports-tuiles { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
+
+.rapports-pied { padding: 14px 16px; border-top: 1px solid var(--bord); background: var(--fond-doux); }
+.rapports-pied .rapports-definition { margin-top: 10px; }
+.rapports-vide { margin: 0; padding: 16px; }
+.rapports-memoire { margin-top: 14px; box-shadow: none; }
+
+/* Dates libres : deux champs et un bouton sur une ligne, même à 360 px. */
+.rapports-dates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; flex: 1 1 100%; }
+.rapports-dates .champ { flex: 1 1 130px; max-width: 200px; }
+.rapports-dates-actives input { border-color: var(--bleu); }
+@media (max-width: 479px) { .rapports-dates .bouton { flex: 1 1 100%; } }
+@media (min-width: 960px) { .rapports-pied { padding: 14px 20px; } .rapports-vide { padding: 16px 20px; } }

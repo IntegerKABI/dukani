@@ -1,0 +1,65 @@
+/* Dukani — compléments du module Approvisionnements (chargés seuls pour les vues de views/appros/). */
+
+/* Formulaires d'action placés parmi les boutons de l'en-tête (valider, acheminer) : ils se rangent comme eux. */
+.appros-action { display: inline-flex; }
+.appros-action > .bouton { flex: 1 1 auto; }
+@media (max-width: 719px) {
+    .page-actions > .appros-action { flex: 1 1 auto; }
+}
+
+/* Colonne « Réception » / « Restant » : la barre de progression garde une largeur lisible dans un tableau. */
+@media (min-width: 720px) {
+    .appros-reception { min-width: 150px; }
+}
+.appros-reception small { margin-top: 4px; }
+
+/* Saisie d'un achat : lignes de frais (type, précision, montant) sur la grille des lignes de saisie. */
+.appros-frais .lignes-tete, .appros-frais .ligne-saisie { grid-template-columns: 180px minmax(0, 1fr) 160px var(--cible); }
+.appros-frais .lignes-tete > :nth-child(2) { text-align: left; }
+@media (max-width: 719px) {
+    .appros-frais .ligne-saisie { grid-template-columns: minmax(0, 1fr) var(--cible); grid-template-areas: "article retirer" "libelle libelle" "prix prix"; }
+    .appros-frais-libelle { grid-area: libelle; }
+}
+
+/* Barre d'actions à deux boutons : sur téléphone, le total passe au-dessus des boutons. */
+@media (max-width: 719px) {
+    .appros-formulaire .barre-action { flex-wrap: wrap; }
+    .appros-formulaire .barre-action-resume { display: flex; flex: 1 1 100%; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .appros-formulaire .barre-action .bouton { flex: 1 1 0; padding-left: 10px; padding-right: 10px; }
+}
+
+/* Fiche : méthode de répartition des frais et note au-dessus du tableau du coût de revient. */
+.appros-methode { padding: 14px 16px; border-bottom: 1px solid var(--bord); background: var(--fond-doux); }
+.appros-methode p { margin: 0 0 6px; }
+.appros-note { margin: 12px 16px; }
+.appros-notes { margin-bottom: 0; padding: 10px 12px; border-radius: var(--rayon-petit); background: var(--fond-doux); color: var(--gris); font-size: .9rem; overflow-wrap: anywhere; }
+
+/* Fiche : détail d'une réception dans la chronologie. */
+.appros-recu { margin: 6px 0 0; padding-left: 18px; font-size: .9rem; }
+.appros-recu li { padding: 0; }
+.appros-recu li::before, .appros-recu li::after { display: none; }
+
+/* Fiche : vignettes des factures et reçus. */
+.appros-pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.appros-pieces a { display: block; aspect-ratio: 1; border: 1px solid var(--bord); border-radius: var(--rayon-petit); overflow: hidden; background: var(--fond-doux); color: var(--bleu); text-decoration: none; }
+.appros-pieces a:hover { border-color: var(--bleu); }
+.appros-pieces img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.appros-piece-pdf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; font-size: .75rem; font-weight: 700; }
+
+/* Réception et contrôle : une ligne par article attendu (article, acceptée, refusée, observation). */
+.appros-controle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; padding: 14px 16px; border-top: 1px solid var(--bord); }
+.carte-tete + .appros-controle { border-top: 0; }
+.appros-controle-article, .appros-controle-observation, .appros-controle-etat { grid-column: 1 / -1; }
+.appros-controle-article { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.appros-controle-article strong { overflow-wrap: anywhere; }
+.appros-controle-reste { font-size: .9rem; }
+.appros-controle input[type="number"] { text-align: right; font-weight: 600; }
+.appros-controle-etat { margin: 0; color: var(--gris); font-size: .85rem; }
+.appros-controle-etat:empty { display: none; }
+.appros-controle-etat.texte-danger { color: var(--danger); font-weight: 600; }
+.appros-controle-etat.texte-succes { color: var(--succes); }
+@media (min-width: 960px) {
+    .appros-controle { grid-template-columns: minmax(0, 1.4fr) 110px 110px minmax(0, 1.2fr); align-items: end; }
+    .appros-controle-article, .appros-controle-observation { grid-column: auto; }
+    .appros-controle-article { align-self: center; }
+}

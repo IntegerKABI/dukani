@@ -1,0 +1,11 @@
+/* Dukani — compléments du module Fournisseurs (chargés seuls pour les vues de views/fournisseurs/). */
+
+/* Formulaires d'action (archiver, supprimer) placés parmi des boutons : ils se rangent comme eux. */
+.fournisseurs-action { display: inline-flex; }
+.fournisseurs-action > .bouton { flex: 1 1 auto; }
+@media (max-width: 719px) {
+    .page-actions > .fournisseurs-action { flex: 1 1 auto; }
+}
+
+/* Fiche : le titre « Approvisionnements » suit de près les tuiles de dette. */
+.fournisseurs-fiche .section-titre { margin-top: 8px; }

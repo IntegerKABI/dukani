@@ -1,0 +1,45 @@
+/* Dukani — compléments du module Livraisons (chargés seuls pour les vues de views/livraisons/).
+   L'espace du livreur s'utilise sur téléphone, dans la rue : gros boutons, peu de texte, numéro et carte à portée de pouce. */
+
+/* Formulaires d'un seul bouton (préparer, partir, retenter, retour) placés parmi les actions de la page. */
+.livraisons-geste { display: inline-flex; }
+.livraisons-geste > .bouton { flex: 1 1 auto; }
+@media (max-width: 719px) {
+    .page-actions > .livraisons-geste { flex: 1 1 auto; }
+}
+
+/* Numéro du client : toute la largeur, comme un bouton, pour appeler d'un seul toucher. */
+.livraisons-appel { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 14px; min-height: 52px;
+    border: 1px solid var(--bleu-clair); border-radius: var(--rayon-petit); background: var(--bleu-pale); color: var(--bleu-fonce); }
+.livraisons-appel .tel { flex: 1; display: flex; align-items: center; min-height: 52px; color: inherit; font-size: 1.15rem; font-weight: 700;
+    font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; }
+.livraisons-appel .tel:hover { text-decoration: underline; }
+
+/* Articles à remettre : la désignation peut tenir sur deux lignes, la quantité se lit de loin. */
+.livraisons-article { white-space: normal; overflow: visible; }
+.livraisons-quantite { font-size: 1.15rem; }
+
+/* Montant à encaisser : le chiffre le plus gros de l'écran. */
+.livraisons-montant { display: flex; flex-direction: column; gap: 2px; }
+.livraisons-montant-libelle { color: var(--gris); font-size: .85rem; font-weight: 600; }
+.livraisons-montant-valeur { font-size: 1.9rem; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Code de remise : affiché en grand au gérant, saisi en grand par le livreur. */
+.livraisons-code { margin: 6px 0; font-size: 2rem; font-weight: 700; letter-spacing: .3em; text-indent: .3em; font-variant-numeric: tabular-nums; color: var(--bleu-fonce); }
+.livraisons-code-saisie { max-width: 240px; font-size: 1.5rem; font-weight: 700; letter-spacing: .25em; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Point GPS facultatif : le bouton et son état sur une ligne. */
+.livraisons-position { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.livraisons-position:not(:has(> button:not([hidden]))):not(:has(> span:not(:empty))) { display: none; }
+
+/* Photos de la preuve de remise. */
+.livraisons-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.livraisons-photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--bord); border-radius: var(--rayon-petit); background: var(--fond); }
+
+/* Liste des missions : lignes hautes, faciles à toucher ; le statut passe sous l'adresse. */
+.livraisons-missions > li > a { min-height: 64px; }
+.livraisons-missions .ligne-texte .etiquette { margin-right: 4px; }
+.livraisons-missions .ligne-texte span { white-space: normal; }
+
+/* Sur téléphone, les gestes du livreur se succèdent en pleine largeur avec de l'air entre eux. */
+.livraisons-mission > form > .bouton-grand { min-height: 56px; }

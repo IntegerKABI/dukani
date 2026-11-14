@@ -1,0 +1,37 @@
+/* Dukani — compléments du tableau de bord (views/tableau/). Composants communs : app.css. */
+
+.tableau-aide { margin: -8px 0 20px; }
+.tableau-blocs { align-items: start; }
+.tableau-accueil { margin-bottom: 20px; }
+.tableau-accueil .chronologie { margin-top: 16px; }
+.tableau-accueil .chronologie .bouton { margin-top: 10px; }
+
+.tableau-rien { display: flex; align-items: center; gap: 8px; margin: 0; padding: 16px; }
+.tableau-rien .icone { color: var(--succes); }
+/* Pied d'une carte sans marge : pas de débord négatif, les totaux par devise côte à côte. */
+.carte-sans-marge > .tableau-pied { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; font-size: .9rem; }
+
+/* Graphique des ventes : barres SVG étirées sur la largeur de la carte, valeurs et jours en HTML pour rester lisibles. */
+.tableau-graphique { margin: 0; }
+.tableau-barres { display: block; }
+.tableau-colonne { fill: transparent; }
+.tableau-barres g:hover .tableau-colonne { fill: var(--bleu-pale); }
+.tableau-barre { fill: var(--bleu-clair); }
+.tableau-barre-jour, .tableau-barres g:hover .tableau-barre { fill: var(--bleu); }
+.tableau-axe { stroke: var(--gris-doux); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.tableau-repere { stroke: var(--bord); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.tableau-valeurs, .tableau-jours { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none;
+                                   color: var(--gris); font-size: .7rem; font-variant-numeric: tabular-nums; text-align: center; }
+.tableau-valeurs { display: none; min-height: 1.4em; margin-bottom: 2px; white-space: nowrap; }
+.tableau-jours { margin: 4px 0 10px; }
+.tableau-jour-courant { color: var(--bleu); font-weight: 700; }
+.tableau-graphique figcaption { margin: 0; }
+.tableau-chiffres { margin-top: 12px; box-shadow: none; }
+/* Sur grand écran, le montant de chaque jour tient au-dessus de sa barre. */
+@media (min-width: 720px) {
+    .tableau-valeurs { display: grid; }
+    .tableau-graphique-carte { grid-column: 1 / -1; }
+}
+@media print {
+    .tableau-barre, .tableau-barre-jour { fill: var(--encre); }
+}

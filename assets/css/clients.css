@@ -1,0 +1,11 @@
+/* Dukani — compléments du module Clients (chargés seuls pour les vues de views/clients/). */
+
+/* Formulaires d'action (archiver, supprimer) placés parmi des boutons : ils se rangent comme eux. */
+.clients-action { display: inline-flex; }
+.clients-action > .bouton { flex: 1 1 auto; }
+@media (max-width: 719px) {
+    .page-actions > .clients-action { flex: 1 1 auto; }
+}
+
+/* Fiche : le titre « Ventes » suit de près les tuiles de solde. */
+.clients-fiche .section-titre { margin-top: 8px; }

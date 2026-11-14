@@ -1,0 +1,30 @@
+/* Dukani — compléments du module Paramètres (vues views/parametres/…) : réglages, utilisateurs, journal, sauvegarde.
+   Uniquement ce qui est propre au module ; les composants viennent d'app.css (docs/DESIGN.md). */
+
+/* Rôles d'un compte : une case par rôle et, dessous, ce que le rôle autorise. */
+.parametres-roles { display: grid; gap: 10px; }
+.parametres-role { padding: 4px 14px 10px; border: 1px solid var(--bord); border-radius: var(--rayon-petit); background: var(--blanc); }
+.parametres-role:has(input:checked) { border-color: var(--bleu-clair); background: var(--bleu-pale); }
+.parametres-role .case { padding-bottom: 4px; }
+.parametres-droits { margin-left: 30px; font-size: .9rem; }
+.parametres-droits summary { display: inline-flex; align-items: center; min-height: 32px; color: var(--bleu); cursor: pointer; }
+.parametres-droits ul { margin: 6px 0 4px; padding-left: 18px; color: var(--gris); columns: 2 220px; column-gap: 28px; }
+.parametres-droits li { break-inside: avoid; margin-bottom: 2px; }
+
+/* Champ du mot de passe provisoire : il prend la place restante à côté du bouton « Proposer ». */
+.parametres-secret { flex: 1 1 220px; min-width: 0; }
+
+/* Listes de conseils et listes simples dans une carte. */
+.parametres-conseils { margin: 0; padding-left: 18px; color: var(--gris); }
+.parametres-conseils li { margin-bottom: 6px; }
+.parametres-liste-simple { margin: 4px 0 0; padding: 0; list-style: none; font-size: .9rem; }
+.parametres-liste-simple li { padding: 2px 0; }
+
+/* Journal : filtres côte à côte, détails avant → après. */
+.parametres-filtres .outils-filtre { flex: 1 1 180px; }
+.parametres-champ-bouton { display: flex; align-items: flex-end; }
+.parametres-details { margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+.parametres-details li { overflow-wrap: anywhere; }
+.parametres-details del { color: var(--gris); }
+
+.carte code, .aide code { padding: 1px 5px; border-radius: 4px; background: var(--neutre-fond); font-size: .85em; }

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dukani — adresse de la boutique</title>
+    <link rel="stylesheet" href="pages.css">
+    <script src="pages.js" defer></script>
+</head>
+<body>
+<main class="carte">
+    <h1>Dukani</h1>
+    <p class="chapeau">Indiquez l'adresse Internet de votre boutique Dukani : celle que vous ouvrez dans le navigateur ou sur le téléphone.</p>
+    <form id="reglage" novalidate>
+        <label for="adresse">Adresse de la boutique</label>
+        <input type="url" id="adresse" name="adresse" placeholder="https://boutique.exemple.com" autocomplete="url" spellcheck="false" autofocus required>
+        <p class="aide">Elle vous a été donnée par la personne qui a installé Dukani. Sur le réseau de la boutique, elle peut ressembler à http://192.168.1.10/boutiques/.</p>
+        <p class="message" id="message" role="alert" hidden></p>
+        <button type="submit" id="valider">Ouvrir ma boutique</button>
+    </form>
+    <p class="aide" id="impose" hidden>L'adresse est fixée par le fichier <code>dukani.json</code> placé à côté de l'application : elle se change dans ce fichier.</p>
+</main>
+</body>
+</html>

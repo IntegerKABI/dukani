@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="64" height="64" role="img" aria-label="Dukani">
+  <rect width="40" height="40" rx="11" fill="#014086"/>
+  <path d="M12.5 10.5h6a9.5 9.5 0 0 1 0 19h-6z" fill="none" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/>
+  <circle cx="20" cy="20" r="2.7" fill="#EE7E01"/>
+</svg>

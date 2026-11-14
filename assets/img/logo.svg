@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 40" width="174" height="40" role="img" aria-label="Dukani">
+  <!-- Marque : un D au trait dans un carré arrondi bleu, avec la pastille orange (l'œillet d'une étiquette de prix). -->
+  <rect width="40" height="40" rx="11" fill="#014086"/>
+  <path d="M12.5 10.5h6a9.5 9.5 0 0 1 0 19h-6z" fill="none" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/>
+  <circle cx="20" cy="20" r="2.7" fill="#EE7E01"/>
+  <!-- Mot « Dukani » dessiné au trait (aucune police requise : rendu identique partout). -->
+  <g transform="translate(0 3)" fill="none" stroke="#212529" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M54 6h4a12 12 0 0 1 0 24h-4z"/>
+    <path d="M79 14v9a7 7 0 0 0 14 0v-9m0 0v16"/>
+    <path d="M102 4v26M113 14l-11 10M106.5 20l7.5 10"/>
+    <path d="M137 22a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM137 14v16"/>
+    <path d="M146 14v16M146 21a7 7 0 0 1 14 0v9"/>
+    <path d="M169 14v16"/>
+    <circle cx="169" cy="5.6" r="2.7" fill="#EE7E01" stroke="none"/>
+  </g>
+</svg>

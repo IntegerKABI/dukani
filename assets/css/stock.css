@@ -1,0 +1,26 @@
+/* Dukani — compléments du module Stock (chargés seuls pour les vues de views/stock/). */
+
+/* Formulaire d'action placé parmi les boutons de l'en-tête (annuler un inventaire) : il se range comme eux. */
+.stock-action { display: inline-flex; }
+.stock-action > .bouton { flex: 1 1 auto; }
+@media (max-width: 719px) {
+    .page-actions > .stock-action { flex: 1 1 auto; }
+}
+
+/* Journal des mouvements : type et période côte à côte dans la barre d'outils. */
+.stock-filtres { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 719px) {
+    .stock-filtres { flex: 1 1 100%; }
+}
+
+/* Liste des inventaires : la barre de comptage garde une largeur lisible dans le tableau. */
+@media (min-width: 720px) {
+    .stock-comptage { min-width: 160px; }
+}
+
+/* Barre de progression dans une tuile (lignes comptées d'un inventaire). */
+.tuile > progress { margin-top: 6px; }
+
+/* Saisie d'un inventaire : champ « compté » étroit, aligné à droite comme les chiffres du tableau. */
+.stock-compte { display: inline-block; width: 96px; text-align: right; font-weight: 600; }
+.stock-compte:placeholder-shown { background: var(--fond-doux); }

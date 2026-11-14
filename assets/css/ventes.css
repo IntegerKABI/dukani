@@ -1,0 +1,47 @@
+/* Dukani — compléments du module Ventes (vues views/ventes/…). Les composants communs restent dans app.css. */
+
+/* Liste : les deux listes déroulantes (paiement, période) tiennent sur une ligne de la barre d'outils. */
+.ventes-filtres { display: flex; flex-wrap: wrap; gap: 10px; flex: 0 1 auto; }
+.ventes-a-rembourser { color: var(--violet); font-weight: 600; }
+@media (max-width: 719px) {
+    .ventes-filtres { flex: 1 1 100%; }
+}
+
+/* Fiche : les trois statuts sous le titre ; les formulaires d'action se comportent comme de simples boutons. */
+.ventes-statuts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.ventes-actions > form { display: contents; }
+.ventes-retourne { color: var(--violet); font-weight: 600; }
+.ventes-notes { font-weight: 400; white-space: pre-line; }
+.ventes-carte-tete { align-items: baseline; }
+@media (max-width: 719px) {
+    .ventes-actions > form > .bouton { flex: 1 1 auto; }
+}
+
+/* Code de remise d'une livraison, à dicter au client. */
+.ventes-code { display: grid; gap: 2px; padding: 12px 14px; border: 1px dashed var(--bleu-clair); border-radius: var(--rayon-petit); background: var(--bleu-pale); text-align: center; }
+.ventes-code span { color: var(--gris); font-size: .8rem; }
+.ventes-code strong { color: var(--bleu-fonce); font-size: 1.6rem; letter-spacing: .25em; }
+.ventes-code small { color: var(--gris); font-size: .78rem; }
+
+/* Formulaire : bloc de livraison dans la carte du client, bouton « en attente » au-dessus de la barre d'actions. */
+.ventes-livraison h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 1rem; }
+.ventes-attente { align-items: center; }
+.ventes-attente .aide { flex: 1 1 220px; }
+.ventes-comptoir { border-color: var(--bleu-clair); }
+.ventes-comptoir .champ + .champ { margin-top: 14px; }
+/* Téléphone : le total sur sa propre ligne, les deux boutons côte à côte dessous. */
+@media (max-width: 719px) {
+    .ventes-barre { flex-wrap: wrap; }
+    .ventes-barre .barre-action-resume { display: flex; align-items: baseline; justify-content: space-between; flex: 1 1 100%; }
+    .ventes-barre .barre-action-resume span { font-size: .85rem; }
+    .ventes-barre .barre-action-resume + .bouton, .ventes-barre .bouton { flex: 1 1 0; padding-left: 10px; padding-right: 10px; }
+}
+
+/* Retours : quantités à saisir dans un tableau, champs étroits alignés à droite. */
+.ventes-quantite { width: 88px; margin-left: auto; text-align: right; }
+.ventes-controle { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.ventes-controle label { display: grid; gap: 2px; color: var(--gris); font-size: .78rem; font-weight: 600; text-align: left; }
+.ventes-controle input { width: 96px; text-align: right; }
+
+/* Reçu imprimé : les paiements sous les totaux. */
+.ventes-recu-paiements { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--gris-doux); }

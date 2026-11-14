@@ -1,0 +1,41 @@
+/* Dukani — compléments du guide de style (?page=guide).
+   Exemple de feuille de module : assets/css/<module>.css est chargée d'office pour les vues views/<module>/… (ou views/<module>.php).
+   On n'y met que ce qui est propre au module ; tout composant réutilisable va dans app.css. */
+.guide-section { margin-bottom: 48px; scroll-margin-top: 72px; }
+.guide-section > h2 { margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--bleu-clair); }
+.guide-section code { padding: 1px 5px; border-radius: 4px; background: var(--neutre-fond); font-size: .85em; }
+.guide-droite { justify-content: flex-end; }
+/* Exemples de titre de page : l'apparence du <h1> d'app.css (taille, graisse, marges, étiquette dans .page-tete) sans en être un.
+   Une page n'a qu'un <h1> — ici « Guide de style ». À tenir aligné sur les règles h1 d'app.css. */
+.guide-titre-1 { margin: 0 0 .5em; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; }
+.page-tete .guide-titre-1 { margin: 0; }
+.page-tete .guide-titre-1 .etiquette { vertical-align: middle; margin-left: 6px; }
+@media (min-width: 960px) { .guide-titre-1 { font-size: 1.7rem; } }
+.guide-cadre { border: 1px solid var(--bord); border-radius: var(--rayon-petit); overflow: hidden; }
+/* Fond sombre pour montrer les boutons qui s'y posent (.bouton-clair). */
+.guide-sombre { padding: 16px; border-radius: var(--rayon); background: var(--bleu-nuit); }
+
+.guide-nuancier { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.guide-couleur { display: grid; gap: 2px; padding: 8px; border: 1px solid var(--bord); border-radius: var(--rayon-petit); background: var(--blanc); font-size: .8rem; }
+.guide-couleur code { background: none; padding: 0; color: var(--gris); }
+.guide-pastille { height: 44px; margin-bottom: 4px; border-radius: var(--rayon-petit); border: 1px solid rgba(33, 37, 41, .08); }
+.guide-bleu { background: var(--bleu); }
+.guide-bleu-fonce { background: var(--bleu-fonce); }
+.guide-bleu-nuit { background: var(--bleu-nuit); }
+.guide-bleu-pale { background: var(--bleu-pale); }
+.guide-orange { background: var(--orange); }
+.guide-orange-fonce { background: var(--orange-fonce); }
+.guide-vert { background: var(--vert); }
+.guide-vert-fonce { background: var(--vert-fonce); }
+.guide-encre { background: var(--encre); }
+.guide-gris { background: var(--gris); }
+.guide-fond { background: var(--fond); }
+.guide-succes { background: var(--succes); }
+.guide-alerte { background: var(--alerte); }
+.guide-danger { background: var(--danger); }
+.guide-info { background: var(--info); }
+.guide-violet { background: var(--violet); }
+
+.guide-icones { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.guide-icones li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border: 1px solid var(--bord); border-radius: var(--rayon-petit); background: var(--blanc); }
+.guide-icones code { background: none; padding: 0; color: var(--gris); font-size: .72rem; text-align: center; }
