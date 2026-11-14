@@ -959,13 +959,28 @@ body.app { background: var(--fond); padding-bottom: calc(var(--nav-bas) + env(sa
 .carrousel { --texte-max: min(520px, 52%); container: carrousel / inline-size; position: relative; background: var(--bleu-nuit); color: var(--blanc); overflow: hidden; touch-action: pan-y; }
 .carrousel-piste { display: grid; }
 .carrousel-diapo { display: none; grid-area: 1 / 1; grid-template-rows: auto 1fr; position: relative; min-width: 0; }
-.carrousel-diapo.actif { display: grid; }
-/* La diapositive qui arrive sort du fond bleu nuit en fondu ; celle qu'on quitte disparaît aussitôt (deux textes ne se
-   superposent jamais). Classe posée par app.js au premier changement seulement : à l'ouverture de la page, la première
-   photo s'affiche sans attendre. */
-.carrousel-anime .carrousel-diapo.actif { animation: carrousel-entree .5s ease both; }
-@keyframes carrousel-entree { from { opacity: 0; } }
-.carrousel-visuel { position: relative; margin: 0; }
+.carrousel-diapo.actif { display: grid; z-index: 1; }
+/* Changement de diapositive (app.js) : celle qu'on quitte reste affichée dessous le temps du fondu (.sortant), son texte
+   s'efface vite et glisse dans le sens du défilement ; la photo qui arrive se fond par-dessus, puis titre, phrase et
+   boutons entrent l'un après l'autre. Deux textes ne sont jamais lisibles en même temps : l'entrée commence quand la
+   sortie est presque finie. --sens vaut 1 en avançant, -1 en reculant (data-sens posé par app.js).
+   .carrousel-anime n'est posé qu'au premier changement : à l'ouverture, la première diapositive s'affiche sans attendre. */
+.carrousel { --sens: 1; --fondu: .9s; --courbe: cubic-bezier(.22, .61, .36, 1); --delai: 6s; }
+.carrousel[data-sens="precedent"] { --sens: -1; }
+.carrousel-diapo.sortant { display: grid; z-index: 0; pointer-events: none; }
+.carrousel-anime .carrousel-diapo.actif .carrousel-visuel { animation: carrousel-fondu var(--fondu) var(--courbe) both; }
+.carrousel-anime .carrousel-diapo.actif .carrousel-texte > * { animation: carrousel-texte-entree .7s var(--courbe) both; animation-delay: .3s; }
+.carrousel-anime .carrousel-diapo.actif .carrousel-texte > :nth-child(2) { animation-delay: .42s; }
+.carrousel-anime .carrousel-diapo.actif .carrousel-texte > :nth-child(3) { animation-delay: .54s; }
+.carrousel-diapo.sortant .carrousel-texte > * { animation: carrousel-texte-sortie .35s ease-in both; }
+@keyframes carrousel-fondu { from { opacity: 0; } }
+@keyframes carrousel-texte-entree { from { opacity: 0; transform: translate3d(calc(var(--sens) * 32px), 0, 0); } }
+@keyframes carrousel-texte-sortie { to { opacity: 0; transform: translate3d(calc(var(--sens) * -24px), 0, 0); } }
+/* Zoom très lent sur la photo affichée (de 108 % à 100 % pendant son tour) : l'image vit sans distraire. Il continue
+   pendant la sortie (même animation, donc pas de saut) et n'est posé (.carrousel-vivant) que si l'appareil accepte les animations. */
+.carrousel-vivant .carrousel-diapo:is(.actif, .sortant) .carrousel-image { animation: carrousel-zoom calc(var(--delai) + var(--fondu)) cubic-bezier(.25, .1, .25, 1) both; }
+@keyframes carrousel-zoom { from { transform: scale(1.08); } }
+.carrousel-visuel { position: relative; margin: 0; overflow: hidden; }
 .carrousel-image { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--bleu-nuit); }
 /* Sujet en haut de la photo (un visage) : on garde le haut quand le cadre est plus plat que l'image. */
 .cadrage-haut { object-position: 50% 15%; }
@@ -983,7 +998,14 @@ body.app { background: var(--fond); padding-bottom: calc(var(--nav-bas) + env(sa
 .carrousel-puce { position: relative; width: 34px; height: var(--cible); }
 .carrousel-puce::before { content: ""; position: absolute; top: 50%; left: 4px; right: 4px; height: 4px; margin-top: -2px; background: rgba(255, 255, 255, .6); transition: background-color .2s; }
 .carrousel-puce:hover::before { background: var(--blanc); }
-.carrousel-puce[aria-current="true"]::before { background: var(--orange); }
+/* Puce active : un trait orange qui se remplit pendant le tour de la diapositive (plein quand le défilement est arrêté),
+   et se fige quand le défilement est suspendu (survol, focus, onglet caché : .carrousel-attente). */
+.carrousel-puce::after { content: ""; position: absolute; top: 50%; left: 4px; right: 4px; height: 4px; margin-top: -2px; background: var(--orange);
+                         transform: scaleX(0); transform-origin: left center; }
+.carrousel-puce[aria-current="true"]::after { transform: none; }
+.carrousel-defile .carrousel-puce[aria-current="true"]::after { animation: carrousel-progression var(--delai) linear both; }
+.carrousel-attente .carrousel-puce[aria-current="true"]::after { animation-play-state: paused; }
+@keyframes carrousel-progression { from { transform: scaleX(0); } }
 /* Fond sombre sous les flèches : elles restent lisibles quand elles tombent sur une zone claire de la photo. */
 .carrousel-bouton { display: grid; place-items: center; width: var(--cible); height: var(--cible); border-radius: var(--rayon-petit); background: rgba(10, 37, 64, .6); }
 .carrousel-bouton:hover { background: var(--bleu); }

@@ -432,25 +432,50 @@
         let arret = sansAnimation || econome;   // arrêt durable
         let survol = false;
         let minuterie = 0;
+        // Temps restant avant la diapositive suivante : une pause (survol, focus) le fige, la reprise repart de là,
+        // comme la barre de progression de la puce active (app.css), qui reste ainsi juste.
+        let reste = delai;
+        let depuis = 0;     // instant du dernier départ de la minuterie, 0 quand elle ne tourne pas
+        let sortie = 0;     // minuterie qui retire la diapositive sortante après le fondu
+        // Durée du fondu lue dans app.css (--fondu) : la diapositive sortante reste dessous exactement ce temps-là.
+        const fondu = sansAnimation ? 0 : (parseFloat(getComputedStyle(bloc).getPropertyValue('--fondu')) || 0.9) * 1000;
+        bloc.style.setProperty('--delai', delai + 'ms');
+        if (!sansAnimation) bloc.classList.add('carrousel-vivant');
 
         // La photo suivante est demandée un peu avant son tour : le fondu ne s'ouvre pas sur un cadre vide.
         const precharger = (i) => { const image = $('img[loading="lazy"]', diapos[i]); if (image && !econome) image.loading = 'eager'; };
-        function programmer() {
+        function programmer(nouvelle = false) {
             clearTimeout(minuterie);
+            if (nouvelle) reste = delai;
+            else if (depuis) reste = Math.max(0, reste - (performance.now() - depuis));
+            depuis = 0;
             const tourne = !arret && !survol && !bloc.contains(document.activeElement) && !document.hidden;
+            bloc.classList.toggle('carrousel-defile', !arret);
+            bloc.classList.toggle('carrousel-attente', !tourne);
             // Diapositive annoncée par le lecteur d'écran seulement quand c'est la personne qui la change.
             piste.setAttribute('aria-live', tourne ? 'off' : 'polite');
-            if (tourne) minuterie = setTimeout(() => montrer(courant + 1), delai);
+            if (tourne) { depuis = performance.now(); minuterie = setTimeout(() => montrer(courant + 1, 1), reste); }
         }
-        function montrer(indice) {
+        // sens : 1 en avançant, -1 en reculant ; par défaut, celui du plus court chemin vers la diapositive demandée.
+        function montrer(indice, sens) {
             const n = (indice + diapos.length) % diapos.length;
             if (n !== courant) {
-                bloc.classList.add('carrousel-anime');   // à partir d'ici, la diapositive qui arrive entre en fondu (app.css)
-                diapos[courant].classList.remove('actif');
+                bloc.dataset.sens = (sens || (n > courant ? 1 : -1)) > 0 ? 'suivant' : 'precedent';
+                bloc.classList.add('carrousel-anime');   // à partir d'ici, les diapositives entrent et sortent en fondu (app.css)
+                clearTimeout(sortie);
+                diapos.forEach((d) => d.classList.remove('sortant'));   // clics rapides : une seule diapositive sous la nouvelle
+                const quittee = diapos[courant];
+                quittee.classList.remove('actif');
+                if (fondu) {
+                    quittee.classList.add('sortant');
+                    sortie = setTimeout(() => quittee.classList.remove('sortant'), fondu);
+                }
                 diapos[n].classList.add('actif');
                 puces.forEach((p, i) => { if (i === n) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
                 courant = n;
                 precharger((n + 1) % diapos.length);
+                programmer(true);
+                return;
             }
             programmer();
         }
@@ -463,17 +488,17 @@
         commandes.addEventListener('click', (ev) => {
             const cible = ev.target instanceof Element ? ev.target.closest('button') : null;
             if (!cible) return;
-            if (cible.hasAttribute('data-carrousel-precedent')) montrer(courant - 1);
-            else if (cible.hasAttribute('data-carrousel-suivant')) montrer(courant + 1);
+            if (cible.hasAttribute('data-carrousel-precedent')) montrer(courant - 1, -1);
+            else if (cible.hasAttribute('data-carrousel-suivant')) montrer(courant + 1, 1);
             else if (cible.hasAttribute('data-carrousel-puce')) montrer(puces.indexOf(cible));
-            else if (cible === boutonArret) { arret = !arret; afficherArret(); programmer(); }
+            else if (cible === boutonArret) { arret = !arret; afficherArret(); programmer(true); }   // reprise : un tour complet
         });
         bloc.addEventListener('keydown', (ev) => {
             if (ev.target instanceof Element && ev.target.matches('input, select, textarea')) return;
             const vers = { ArrowLeft: courant - 1, ArrowRight: courant + 1, Home: 0, End: diapos.length - 1 }[ev.key];
             if (vers === undefined || ev.altKey || ev.ctrlKey || ev.metaKey) return;
             ev.preventDefault();
-            montrer(vers);
+            montrer(vers, { ArrowLeft: -1, ArrowRight: 1 }[ev.key]);
         });
         // Glissement du doigt : horizontal et d'au moins 40 px (touch-action: pan-y laisse la page défiler de haut en bas).
         let depart = null;
@@ -484,13 +509,13 @@
             const dx = ev.clientX - depart.x;
             const dy = ev.clientY - depart.y;
             depart = null;
-            if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) montrer(courant + (dx < 0 ? 1 : -1));
+            if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) montrer(courant + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
         });
         bloc.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') { survol = true; programmer(); } });
         bloc.addEventListener('pointerleave', () => { if (survol) { survol = false; programmer(); } });
-        bloc.addEventListener('focusin', programmer);
+        bloc.addEventListener('focusin', () => programmer());
         bloc.addEventListener('focusout', () => setTimeout(programmer, 0));   // après le déplacement du focus
-        document.addEventListener('visibilitychange', programmer);
+        document.addEventListener('visibilitychange', () => programmer());
 
         commandes.hidden = false;
         afficherArret();
