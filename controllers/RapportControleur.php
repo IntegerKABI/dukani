@@ -4,7 +4,7 @@
  * Lecture seule. Tout exige rapports.voir ; les coûts, marges et le résultat exigent en plus couts.voir.
  */
 class RapportControleur {
-    /** ?page=rapports[&periode=… | &du=…&au=…][&export=pdf] */
+    /** rapports[?periode=… | ?du=…&au=…][&export=pdf] */
     public function synthese(): void {
         exiger_permission('rapports.voir');
         $periode = periode_saisie();
@@ -16,7 +16,7 @@ class RapportControleur {
         vue('rapports/index', ['periode' => $periode, 'params_periode' => self::paramsPeriode($periode), 'couts' => $couts, 's' => $donnees], 'Rapports');
     }
 
-    /** ?page=rapport&type=ventes|encaissements|marge|resultat|tresorerie|creances|stocks|livreurs[&export=csv[&tableau=cle]] */
+    /** rapport?type=ventes|encaissements|marge|resultat|tresorerie|creances|stocks|livreurs[&export=csv[&tableau=cle]] */
     public function detail(): void {
         exiger_permission('rapports.voir');
         $type = (string) ($_GET['type'] ?? '');

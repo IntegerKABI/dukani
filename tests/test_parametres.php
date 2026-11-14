@@ -483,7 +483,7 @@ function page_saine(array $r, int $code, string $titre = ''): bool {
 }
 
 section('HTTP : fichiers interdits au web (.htaccess)');
-if (code_http('?page=connexion') !== 200) {
+if (code_http('connexion') !== 200) {
     echo "    (non exécuté : http://localhost/boutiques/ ne répond pas — essais HTTP sautés)\n";
     return;
 }
@@ -492,7 +492,19 @@ foreach (['config/config.php', 'sql/schema.sql', 'sauvegardes/', 'tests/http.php
     egal(403, code_http($chemin), "/$chemin → 403");
 }
 egal(200, code_http('assets/css/parametres.css'), '/assets/css/parametres.css → 200 (les ressources publiques restent servies)');
-egal(200, code_http('?page=confidentialite'), 'Page publique « Confidentialité » → 200 sans connexion');
+egal(200, code_http('confidentialite'), 'Page publique « Confidentialité » → 200 sans connexion');
+
+section('HTTP : adresses propres');
+$ch = curl_init('http://localhost/boutiques/?page=confidentialite&x=1');
+curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_NOBODY => true, CURLOPT_TIMEOUT => 15]);
+$entetes = (string) curl_exec($ch);
+$code_ancien = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+curl_close($ch);
+verifier($code_ancien === 301 && preg_match('#^Location: /boutiques/confidentialite\?x=1\s*$#mi', $entetes),
+    'Ancienne adresse ?page=confidentialite&x=1 → 301 vers /boutiques/confidentialite?x=1');
+egal(404, code_http('page-inexistante'), '/page-inexistante → 404 (page introuvable de l\'application)');
+egal(302, code_http('sauvegarde'), '/sauvegarde → la page (renvoi à la connexion), à côté du dossier protégé sauvegardes/');
+egal(403, code_http('sauvegardes/x.json'), '/sauvegardes/x.json → 403 (le dossier reste fermé)');
 
 section('HTTP : pages et refus par rôle (comptes de démonstration)');
 $demo = ClientHttp::comptesDemo();
@@ -501,7 +513,7 @@ if (!isset($demo['admin'], $demo['gerant'], $demo['vendeur'], $demo['livreur']))
 } else {
     $c = new ClientHttp();
     $c->connecter(...$demo['admin']);
-    foreach (['parametres' => 'Paramètres', 'utilisateurs' => 'Utilisateurs', 'utilisateur' => 'Nouveau compte', 'journal' => 'Journal', 'sauvegardes' => 'Sauvegarde', 'profil' => 'Mon compte'] as $page => $titre) {
+    foreach (['parametres' => 'Paramètres', 'utilisateurs' => 'Utilisateurs', 'utilisateur' => 'Nouveau compte', 'journal' => 'Journal', 'sauvegarde' => 'Sauvegarde', 'profil' => 'Mon compte'] as $page => $titre) {
         verifier(page_saine($c->get($page), 200, $titre), "Administrateur : « $page » s'ouvre (200, sans erreur PHP)");
     }
     foreach (['devises', 'regles', 'caisses'] as $onglet) {
@@ -513,7 +525,7 @@ if (!isset($demo['admin'], $demo['gerant'], $demo['vendeur'], $demo['livreur']))
     foreach (['gerant', 'vendeur', 'livreur'] as $role) {
         $c = new ClientHttp();
         $c->connecter(...$demo[$role]);
-        foreach (['parametres', 'utilisateurs', 'utilisateur', 'journal', 'sauvegardes'] as $page) {
+        foreach (['parametres', 'utilisateurs', 'utilisateur', 'journal', 'sauvegarde'] as $page) {
             egal(403, $c->get($page)['code'], ucfirst($role) . " : « $page » → 403");
         }
         verifier(page_saine($c->get('profil'), 200, 'Mon compte'), ucfirst($role) . ' : « profil » s\'ouvre (200, sans erreur PHP)');
@@ -526,7 +538,7 @@ if (!isset($demo['admin'], $demo['gerant'], $demo['vendeur'], $demo['livreur']))
         verifier(page_saine($c->get('plateforme'), 200, 'Plateforme'), 'Compte de plateforme : « plateforme » s\'ouvre (200, sans erreur PHP)');
         verifier(page_saine($c->get('profil'), 200, 'Mon compte'), 'Compte de plateforme : « profil » s\'ouvre (200, sans erreur PHP)');
         $r = $c->get('parametres');
-        verifier(str_contains($r['adresse'], 'page=plateforme'), 'Compte de plateforme : « parametres » le renvoie vers la plateforme (il n\'a pas de boutique)');
+        verifier(str_contains($r['adresse'], '/plateforme'), 'Compte de plateforme : « parametres » le renvoie vers la plateforme (il n\'a pas de boutique)');
     } else {
         echo "    (non exécuté : pas de ligne « plateforme » dans config/comptes_demo.local.txt)\n";
     }
@@ -575,7 +587,7 @@ try {
 
     $c = new ClientHttp();
     $r = $c->connecter($tel_essai, $mdp_essai);
-    verifier($r['code'] === 200 && !str_contains($r['adresse'], 'page=connexion'), 'Le propriétaire de la boutique d\'essai se connecte');
+    verifier($r['code'] === 200 && !str_contains($r['adresse'], '/connexion'), 'Le propriétaire de la boutique d\'essai se connecte');
 
     // --- Réglages
     $c->get('parametres');
@@ -613,7 +625,7 @@ try {
     $mdp_employe = 'Employe-' . bin2hex(random_bytes(5));
     $r = $c->post('utilisateur', ['action' => 'enregistrer', 'nom' => 'Essai Employe', 'telephone' => '0990008802', 'email' => '', 'roles' => ['vendeur'], 'mot_de_passe' => $mdp_employe]);
     $eid = (int) $un('SELECT id FROM utilisateurs WHERE telephone = ? AND boutique_id = ?', [$tel_employe, $bid]);
-    verifier($eid > 0 && str_contains($r['adresse'], 'page=utilisateurs') && str_contains($r['corps'], 'Essai Employe'), 'POST « utilisateur » : compte créé, retour à la liste où il figure');
+    verifier($eid > 0 && str_contains($r['adresse'], '/utilisateurs') && str_contains($r['corps'], 'Essai Employe'), 'POST « utilisateur » : compte créé, retour à la liste où il figure');
     $tel_pris = $un('SELECT telephone FROM utilisateurs WHERE boutique_id IS NULL OR boutique_id <> ? ORDER BY id LIMIT 1', [$bid]) ?: $tel_essai;
     $r = $c->post('utilisateur', ['action' => 'enregistrer', 'nom' => 'Essai Doublon', 'telephone' => '+' . $tel_pris, 'roles' => ['vendeur'], 'mot_de_passe' => $mdp_employe]);
     verifier(in_array('erreur', array_column(ClientHttp::flashs($r['corps']), 'type'), true) && str_contains($r['corps'], 'value="Essai Doublon"') && !str_contains($r['corps'], $mdp_employe),
@@ -631,16 +643,16 @@ try {
 
     $e = new ClientHttp();
     $r = $e->connecter($tel_employe, $mdp_employe);
-    verifier(!str_contains($r['adresse'], 'page=connexion'), 'Le nouveau compte se connecte avec son mot de passe provisoire');
+    verifier(!str_contains($r['adresse'], '/connexion'), 'Le nouveau compte se connecte avec son mot de passe provisoire');
     // Mot de passe provisoire : tant qu'il n'est pas remplacé, toute page renvoie à « Mon compte ».
     egal(1, (int) $un('SELECT mdp_provisoire FROM utilisateurs WHERE id = ?', [$eid]), 'Compte créé par l\'écran Utilisateurs : mdp_provisoire = 1');
-    verifier(str_contains($r['adresse'], 'page=profil') && page_saine($r, 200, 'Mon compte'), 'À la connexion, il arrive sur « Mon compte » (200 sans erreur PHP)');
+    verifier(str_contains($r['adresse'], '/profil') && page_saine($r, 200, 'Mon compte'), 'À la connexion, il arrive sur « Mon compte » (200 sans erreur PHP)');
     verifier(str_contains($r['corps'], 'Votre mot de passe est provisoire.') && strpos($r['corps'], 'Changer mon mot de passe') < strpos($r['corps'], 'Mes coordonnées'),
         '« Mon compte » l\'annonce en tête et présente d\'abord le changement de mot de passe');
     foreach (['tableau', 'ventes', 'vente-nouvelle', 'articles', 'clients', 'parametres'] as $page_fermee) {
         $r = $e->get($page_fermee);
-        verifier(str_contains($r['adresse'], 'page=profil') && in_array('alerte', array_column(ClientHttp::flashs($r['corps']), 'type'), true),
-            "Mot de passe provisoire : ?page=$page_fermee renvoie à « Mon compte » avec un avertissement");
+        verifier(str_contains($r['adresse'], '/profil') && in_array('alerte', array_column(ClientHttp::flashs($r['corps']), 'type'), true),
+            "Mot de passe provisoire : « $page_fermee » renvoie à « Mon compte » avec un avertissement");
     }
     $r = $e->post('profil', ['action' => 'mot_de_passe', 'mot_de_passe_actuel' => $mdp_employe, 'nouveau_mot_de_passe' => $mdp_employe]);
     verifier(in_array('erreur', array_column(ClientHttp::flashs($r['corps']), 'type'), true) && (int) $un('SELECT mdp_provisoire FROM utilisateurs WHERE id = ?', [$eid]) === 1,
@@ -652,7 +664,7 @@ try {
         'Il choisit son mot de passe : mdp_provisoire = 0');
     verifier(!str_contains($r['corps'], 'Votre mot de passe est provisoire.'), '« Mon compte » n\'affiche plus l\'avertissement');
     $r = $e->get('ventes');
-    verifier($r['code'] === 200 && str_contains($r['adresse'], 'page=ventes'), 'Accès normal ensuite : ?page=ventes s\'ouvre (200)');
+    verifier($r['code'] === 200 && str_contains($r['adresse'], '/ventes'), 'Accès normal ensuite : « ventes » s\'ouvre (200)');
     egal(403, $e->get('parametres')['code'], '… et, vendeur, n\'ouvre pas les paramètres (403)');
     $r = $e->post('profil', ['nom' => 'Essai Employe Modifie', 'telephone' => '0990008802', 'email' => '', 'mot_de_passe_actuel' => 'mauvais-mot-de-passe']);
     verifier(in_array('erreur', array_column(ClientHttp::flashs($r['corps']), 'type'), true) && $un('SELECT nom_complet FROM utilisateurs WHERE id = ?', [$eid]) === 'Essai Employe', '« Mon compte » avec un mauvais mot de passe actuel : refusé');
@@ -663,18 +675,18 @@ try {
     $r = $c->post('utilisateur', ['action' => 'mot_de_passe', 'id' => $eid, 'mot_de_passe' => $mdp_reinit], ['id' => $eid]);
     verifier(in_array('succes', array_column(ClientHttp::flashs($r['corps']), 'type'), true), 'POST « mot_de_passe » : réinitialisé');
     $r = $e->get('profil');
-    verifier(str_contains($r['adresse'], 'page=connexion'), 'La session ouverte de cette personne est fermée (renvoi à la connexion)');
+    verifier(str_contains($r['adresse'], '/connexion'), 'La session ouverte de cette personne est fermée (renvoi à la connexion)');
     $e = new ClientHttp();
     $r = $e->connecter($tel_employe, $mdp_reinit);
-    verifier(!str_contains($r['adresse'], 'page=connexion'), 'Elle se reconnecte avec le nouveau mot de passe');
-    verifier((int) $un('SELECT mdp_provisoire FROM utilisateurs WHERE id = ?', [$eid]) === 1 && str_contains($e->get('ventes')['adresse'], 'page=profil'),
+    verifier(!str_contains($r['adresse'], '/connexion'), 'Elle se reconnecte avec le nouveau mot de passe');
+    verifier((int) $un('SELECT mdp_provisoire FROM utilisateurs WHERE id = ?', [$eid]) === 1 && str_contains($e->get('ventes')['adresse'], '/profil'),
         'Mot de passe réinitialisé par l\'administrateur : de nouveau provisoire, renvoi à « Mon compte »');
     $c->post('utilisateur', ['action' => 'desactiver', 'id' => $eid], ['id' => $eid]);
     egal(0, (int) $un('SELECT actif FROM utilisateurs WHERE id = ?', [$eid]), 'POST « desactiver » : compte désactivé');
-    verifier(str_contains($e->get('profil')['adresse'], 'page=connexion'), 'Sa session est fermée à la requête suivante');
+    verifier(str_contains($e->get('profil')['adresse'], '/connexion'), 'Sa session est fermée à la requête suivante');
     $e = new ClientHttp();
     $r = $e->connecter($tel_employe, $mdp_reinit);
-    verifier(str_contains($r['adresse'], 'page=connexion') && str_contains($r['corps'], 'désactivé'), 'Un compte désactivé ne peut plus se connecter');
+    verifier(str_contains($r['adresse'], '/connexion') && str_contains($r['corps'], 'désactivé'), 'Un compte désactivé ne peut plus se connecter');
 
     // --- Journal et export
     $r = $c->get('journal', ['periode' => 'jour']);
@@ -682,16 +694,16 @@ try {
         && !str_contains($r['corps'], $mdp_reinit) && !str_contains($r['corps'], $mdp_employe) && !str_contains($r['corps'], $mdp_provisoire_http), 'Journal : créations, réinitialisation et taux y figurent en clair, jamais les mots de passe');
     $r = $c->get('journal', ['periode' => 'jour', 'export' => 'csv']);
     verifier($r['code'] === 200 && str_starts_with($r['type'], 'text/csv') && str_contains($r['corps'], 'Compte créé') && str_contains($r['corps'], 'utilisateurs.creer'), 'Export CSV du journal : fichier text/csv avec les actions');
-    $c->get('sauvegardes');
-    $r = $c->post('sauvegardes');
+    $c->get('sauvegarde');
+    $r = $c->post('sauvegarde');
     $json = json_decode($r['corps'], true);
-    verifier($r['code'] === 200 && str_starts_with($r['type'], 'application/json') && is_array($json) && (int) ($json['boutique']['id'] ?? 0) === $bid, 'POST « sauvegardes » : un fichier JSON au nom de la boutique d\'essai');
+    verifier($r['code'] === 200 && str_starts_with($r['type'], 'application/json') && is_array($json) && (int) ($json['boutique']['id'] ?? 0) === $bid, 'POST « sauvegarde » : un fichier JSON au nom de la boutique d\'essai');
     verifier(is_array($json) && count($json['tables']['boutiques']) === 1 && count($json['tables']['utilisateurs']) === 2 && !str_contains($r['corps'], '$2y$') && !str_contains($r['corps'], 'Boutique Démo'),
         'Son contenu : 1 boutique, ses 2 comptes, aucun mot de passe, rien de la boutique de démonstration');
     // En-tête Content-Disposition : requête à la main avec la session du client.
     $prive = fn(string $nom) => (function () use ($nom) { return $this->$nom; })->call($c);
-    $c->get('sauvegardes');   // rafraîchit le jeton CSRF ; les témoins sont déjà sur le disque
-    $ch = curl_init('http://localhost/boutiques/?page=sauvegardes');
+    $c->get('sauvegarde');   // rafraîchit le jeton CSRF ; les témoins sont déjà sur le disque
+    $ch = curl_init('http://localhost/boutiques/sauvegarde');
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_POST => true, CURLOPT_COOKIEFILE => $prive('temoins'),
                             CURLOPT_POSTFIELDS => http_build_query(['csrf' => $prive('csrf')]), CURLOPT_TIMEOUT => 30]);
     $brute = (string) curl_exec($ch);
@@ -707,7 +719,7 @@ try {
         verifier(page_saine($r, 200, 'Plateforme') && str_contains($r['corps'], 'Essai Paramètres (renommée)'), 'Plateforme : la recherche trouve la boutique d\'essai');
         $r = $p->post('plateforme', ['boutique_id' => $bid, 'statut' => 'suspendue']);
         verifier($un('SELECT statut FROM boutiques WHERE id = ?', [$bid]) === 'suspendue' && in_array('succes', array_column(ClientHttp::flashs($r['corps']), 'type'), true), 'Plateforme : boutique d\'essai suspendue');
-        verifier(str_contains($c->get('parametres')['adresse'], 'page=connexion'), 'Son propriétaire est déconnecté à la requête suivante');
+        verifier(str_contains($c->get('parametres')['adresse'], '/connexion'), 'Son propriétaire est déconnecté à la requête suivante');
         $p->post('plateforme', ['boutique_id' => $bid, 'statut' => 'active']);
         egal('active', $un('SELECT statut FROM boutiques WHERE id = ?', [$bid]), 'Plateforme : boutique d\'essai réactivée');
     } else {

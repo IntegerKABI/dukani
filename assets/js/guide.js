@@ -1,4 +1,4 @@
-// Dukani — script du guide de style (?page=guide). Exemple de script de module : assets/js/<module>.js est chargé
+// Dukani — script du guide de style (/guide). Exemple de script de module : assets/js/<module>.js est chargé
 // d'office après app.js, et s'appuie sur window.Dukani (flash, modale, confirmer, argent…).
 (() => {
     'use strict';

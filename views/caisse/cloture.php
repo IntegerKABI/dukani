@@ -14,8 +14,7 @@ $devise = $caisse['devise'];
     </div>
 </div>
 
-<form method="get" action="<?= e(base_url()) ?>" class="outils">
-    <input type="hidden" name="page" value="caisse-cloture">
+<form method="get" action="<?= e(url('caisse-cloture')) ?>" class="outils">
     <select class="outils-filtre" name="caisse_id" aria-label="Caisse ou compte à clôturer" data-envoi-auto>
         <?php foreach ($caisses as $c): ?>
         <option value="<?= (int) $c['id'] ?>"<?= (int) $c['id'] === (int) $caisse['id'] ? ' selected' : '' ?>><?= e($c['nom']) ?></option>

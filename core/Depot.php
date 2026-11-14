@@ -2,7 +2,7 @@
 /**
  * Fichiers déposés : photos d'articles et justificatifs (factures, reçus, preuves de remise).
  * Le format est reconnu au CONTENU (jamais à l'extension ni au type annoncé par le navigateur), le fichier est rangé
- * hors du web sous un nom aléatoire (dossier_prive()/b<boutique>/), et servi uniquement par index.php (?page=fichier)
+ * hors du web sous un nom aléatoire (dossier_prive()/b<boutique>/), et servi uniquement par index.php (fichier/<id>)
  * aux personnes autorisées de la même boutique.
  */
 class Depot {

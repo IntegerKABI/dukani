@@ -2,10 +2,11 @@
 // Petit client HTTP pour essayer l'application comme un navigateur (session, jeton CSRF, redirections), sans dépendance.
 //
 // En ligne de commande, avec les comptes de la boutique de démonstration (config/comptes_demo.local.txt) :
-//   php tests/http.php vendeur "page=ventes"                 GET en tant que vendeur : code HTTP, titre, messages, erreurs PHP
-//   php tests/http.php livreur "page=ventes"                 → 403 attendu
-//   php tests/http.php admin "page=ventes" --corps           affiche aussi le HTML reçu
-//   php tests/http.php - "page=connexion"                    sans connexion
+//   php tests/http.php vendeur "ventes"                      GET en tant que vendeur : code HTTP, titre, messages, erreurs PHP
+//   php tests/http.php vendeur "vente/3"                     une fiche (l'ancienne forme « page=vente&id=3 » marche aussi)
+//   php tests/http.php livreur "ventes"                      → 403 attendu
+//   php tests/http.php admin "ventes" --corps                affiche aussi le HTML reçu
+//   php tests/http.php - "connexion"                         sans connexion
 //
 // Dans un test ou un script :
 //   $c = new ClientHttp(); $c->connecter('243990000003', $mdp);
@@ -34,9 +35,19 @@ class ClientHttp {
         return $this->post('connexion', ['identifiant' => $identifiant, 'mot_de_passe' => $mot_de_passe]);
     }
 
+    /** Adresse propre, comme url() : « …/boutiques/vente/3 », « …/boutiques/ventes?q=x ». */
+    private function adresse(string $page, array $params): string {
+        $chemin = $page === 'accueil' ? '' : $page;
+        if ($chemin !== '' && isset($params['id']) && preg_match('/^[1-9]\d{0,9}$/', (string) $params['id'])) {
+            $chemin .= '/' . $params['id'];
+            unset($params['id']);
+        }
+        return $this->base . $chemin . ($params ? '?' . http_build_query($params) : '');
+    }
+
     /** $page : 'ventes' ; $params : ['id' => 3]. */
     public function get(string $page, array $params = []): array {
-        return $this->requete($this->base . '?' . http_build_query(['page' => $page] + $params));
+        return $this->requete($this->adresse($page, $params));
     }
 
     /** Envoie un formulaire (le jeton CSRF de la dernière page reçue est ajouté). $fichiers : ['piece' => '/chemin/fichier.jpg']. */
@@ -45,7 +56,7 @@ class ClientHttp {
         foreach ($fichiers as $nom => $chemin) {
             $champs[$nom] = new CURLFile($chemin);
         }
-        return $this->requete($this->base . '?' . http_build_query(['page' => $page] + $params), $fichiers ? $champs : http_build_query($champs));
+        return $this->requete($this->adresse($page, $params), $fichiers ? $champs : http_build_query($champs));
     }
 
     /** Jeton d'opération (champ caché « jeton ») du premier formulaire d'une page, ou du formulaire contenant $repere. */
@@ -107,7 +118,7 @@ class ClientHttp {
 if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
     [, $role, $requete] = array_pad($argv, 3, '');
     if ($requete === '') {
-        exit("Usage : php tests/http.php <admin|gerant|vendeur|magasinier|livreur|-> \"page=ventes&id=3\" [--corps]\n");
+        exit("Usage : php tests/http.php <admin|gerant|vendeur|magasinier|livreur|-> \"vente/3\" [--corps]\n");
     }
     $client = new ClientHttp();
     if ($role !== '-') {
@@ -116,6 +127,12 @@ if (PHP_SAPI === 'cli' && realpath($argv[0] ?? '') === __FILE__) {
             exit("Compte de démonstration « $role » introuvable : lancez d'abord php scripts/installer.php --demo\n");
         }
         $client->connecter(...$comptes[$role]);
+    }
+    // « vente/3 », « ventes?q=x » (adresse propre) ou, comme avant, « page=vente&id=3 ».
+    if (!str_starts_with($requete, 'page=')) {
+        [$chemin, $requete] = array_pad(explode('?', $requete, 2), 2, '');
+        [$chemin, $id] = array_pad(explode('/', $chemin, 2), 2, '');
+        $requete = 'page=' . ($chemin !== '' ? $chemin : 'accueil') . ($id !== '' ? '&id=' . $id : '') . ($requete !== '' ? '&' . $requete : '');
     }
     parse_str($requete, $params);
     $page = (string) ($params['page'] ?? 'accueil');

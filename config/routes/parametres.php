@@ -6,6 +6,6 @@ return [
     'utilisateurs'    => ['ParametreControleur', 'utilisateurs'],
     'utilisateur'     => ['ParametreControleur', 'utilisateur'],      // ?id=… ; sans id : nouveau compte
     'journal'         => ['ParametreControleur', 'journal'],          // ?personne=&type=&periode=|du=&au= ; &export=csv
-    'sauvegardes'     => ['ParametreControleur', 'sauvegardes'],
+    'sauvegarde'      => ['ParametreControleur', 'sauvegardes'],   // pas « sauvegardes » : nom du dossier protégé
     'confidentialite' => ['ParametreControleur', 'confidentialite'],  // page publique
 ];

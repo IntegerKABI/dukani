@@ -2,7 +2,11 @@ Options -Indexes
 
 # Seuls index.php, le service worker, le manifeste et les ressources publiques sont accessibles depuis le web.
 RewriteEngine On
-# fichiers/ : photos et justificatifs, servis aux personnes autorisées par index.php (?page=fichier).
+# Adresses propres : /boutiques/ventes et /boutiques/vente/3 sont servis par index.php, qui lit la page et l'identifiant
+# dans le chemin (chemin_demande()).
+# Avant les refus ci-dessous : une page peut porter le nom d'un dossier protégé (« sauvegardes ») sans en ouvrir le contenu.
+RewriteRule ^[a-z][a-z0-9-]*(/[1-9][0-9]{0,9})?$ index.php [L]
+# fichiers/ : photos et justificatifs, servis aux personnes autorisées par index.php (page « fichier »).
 RewriteRule ^(config|core|models|controllers|views|sql|scripts|tests|docs|fichiers|sauvegardes|bureau)(/|$) - [F,L,NC]
 RewriteRule (^|/)\. - [F,L]
 RewriteRule \.(md|sql|log|txt|json|bak|old|orig|swp|ini|sh|dist|lock|gz|zip)$ - [F,L,NC]

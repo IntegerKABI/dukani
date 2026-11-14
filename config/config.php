@@ -32,6 +32,8 @@ $config = [
     'depot_taille_max' => 8 * 1024 * 1024,
     // Espace total des fichiers déposés par UNE boutique, en octets (500 Mo) : protège le disque partagé par toutes.
     'depot_quota_boutique' => 500 * 1024 * 1024,
+    // Durée de conservation des statistiques de visites (anonymes), en jours : au-delà, elles sont effacées (models/Visite.php).
+    'visites_conservation_jours' => 730,
     'db' => [
         'hote' => 'localhost',
         'nom' => 'dukani',

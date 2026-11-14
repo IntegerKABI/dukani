@@ -7,7 +7,7 @@ bienvenue quand elle est **simple à relire, testée, et fidèle aux règles de 
 ## Avant de commencer
 
 1. Installez le projet en local : [docs/INSTALLATION.md](docs/INSTALLATION.md) (`php scripts/installer.php --demo`).
-2. Lisez [CLAUDE.md](CLAUDE.md) et, pour toute vue, [docs/DESIGN.md](docs/DESIGN.md) (la page `?page=guide`, une fois
+2. Lisez [CLAUDE.md](CLAUDE.md) et, pour toute vue, [docs/DESIGN.md](docs/DESIGN.md) (la page `/guide`, une fois
    connecté, montre chaque composant en vrai).
 3. Pour une nouvelle fonction ou une règle de gestion, ouvrez d'abord une discussion : une règle ambiguë ou irréversible
    (argent, stock) se décide avant de se coder.

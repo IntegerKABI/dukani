@@ -41,8 +41,7 @@ $filtres_actifs = array_filter(['categorie_id' => $categorie_id, 'statut' => $st
 <div class="outils">
     <?php partiel('_recherche', ['page_liste' => 'depenses', 'recherche' => $recherche, 'placeholder' => 'Bénéficiaire ou motif',
                                  'params' => array_diff_key($filtres_actifs, ['q' => 1])]); ?>
-    <form method="get" action="<?= e(base_url()) ?>" class="rangee">
-        <input type="hidden" name="page" value="depenses">
+    <form method="get" action="<?= e(url('depenses')) ?>" class="rangee">
         <?php if ($statut): ?><input type="hidden" name="statut" value="<?= e($statut) ?>"><?php endif; ?>
         <?php if ($recherche !== ''): ?><input type="hidden" name="q" value="<?= e($recherche) ?>"><?php endif; ?>
         <select class="outils-filtre" name="categorie_id" aria-label="Catégorie" data-envoi-auto>

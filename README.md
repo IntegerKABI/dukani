@@ -95,7 +95,7 @@ principale, le rejeu (idempotence), le refus pour un rôle non autorisé et l'é
 ## Structure
 
 ```
-index.php              routeur unique (?page=…), en-têtes de sécurité
+index.php              routeur unique (adresses propres /<page>, réécrites par .htaccess), en-têtes de sécurité
 config/                réglages, connexion, une table de routes par module (config/routes/)
 core/                  fonctions communes, PDF, fichiers déposés
 models/                une classe par entité ; chaque requête est filtrée par boutique
@@ -121,7 +121,8 @@ docs/                  cahier des charges, guides
   frais par défaut), caisses et comptes (ajout, solde initial unique, renommage, désactivation à solde nul).
 - Comptes et rôles : création, modification, désactivation et réactivation, réinitialisation du mot de passe, garde-fous
   (dernier administrateur, soi-même, autre boutique). « Mon compte ». Écran de la plateforme (liste des boutiques,
-  suspension). Page publique « Confidentialité ».
+  suspension) et statistiques des visites (visiteurs du site public, comptes et boutiques actifs, pages vues, provenances,
+  appareils ; sans cookie ni donnée personnelle, export CSV). Page publique « Confidentialité ».
 - Journal : filtres par personne, type d'action et période, détails avant → après, export CSV.
 - Export des données d'une boutique en JSON (sans mots de passe, sans autre boutique).
 - Sauvegarde complète (`mysqldump` ou PHP pur, fichiers déposés, rotation) et restauration avec vérification.
@@ -177,7 +178,9 @@ l'espace du livreur, l'impression du reçu, l'installation de la PWA sur un tél
 - Rien ne vérifie qu'un numéro de téléphone appartient à la personne qui crée une boutique (il faudrait un code par SMS
   ou WhatsApp, donc un service externe) : un numéro peut être réservé par quelqu'un d'autre.
 - Les dossiers `fichiers/` et `sauvegardes/` sont protégés par le `.htaccess` d'Apache : sur un serveur qui l'ignore
-  (nginx, `AllowOverride None`), placez-les hors du site (`dossier_fichiers`, `dossier_sauvegardes`).
+  (nginx, `AllowOverride None`), placez-les hors du site (`dossier_fichiers`, `dossier_sauvegardes`). Les adresses propres
+  (`/boutiques/ventes`) y demandent aussi l'équivalent de la réécriture : sous nginx, `try_files $uri /index.php?$query_string;`
+  (index.php lit la page dans le chemin) ; les anciennes adresses `?page=ventes` restent comprises partout.
 - Aucun parcours complet par les formulaires, tous modules enchaînés, n'est automatisé : la recette enchaîne les modèles,
   les formulaires sont testés module par module.
 - Deux opérations simultanées (deux encaissements, deux réceptions) : protégées par des verrous, éprouvées à la main lors

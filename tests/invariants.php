@@ -363,8 +363,9 @@ function invariants_globaux(PDO $pdo): array {
     $tables = $lire("SELECT TABLE_NAME AS t FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND COLUMN_NAME = 'boutique_id' ORDER BY TABLE_NAME", [$base]);
     $total = 0;
     foreach ($tables as ['t' => $table]) {
-        // Exceptions prévues par le schéma : l'administrateur de la plateforme n'a pas de boutique ; le journal note aussi les actes hors boutique.
-        $exception = match ($table) { 'utilisateurs' => 'AND NOT (x.boutique_id IS NULL AND x.plateforme = 1)', 'journal' => 'AND x.boutique_id IS NOT NULL', default => '' };
+        // Exceptions prévues par le schéma : l'administrateur de la plateforme n'a pas de boutique ; le journal note aussi les actes
+        // hors boutique ; une visite du site public n'a pas de boutique.
+        $exception = match ($table) { 'utilisateurs' => 'AND NOT (x.boutique_id IS NULL AND x.plateforme = 1)', 'journal', 'visites' => 'AND x.boutique_id IS NOT NULL', default => '' };
         $total += (int) $pdo->query("SELECT COUNT(*) FROM `$table`")->fetchColumn();
         $n = (int) $pdo->query("SELECT COUNT(*) FROM `$table` x LEFT JOIN boutiques b ON b.id = x.boutique_id WHERE b.id IS NULL $exception")->fetchColumn();
         if ($n > 0) {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Carrousel de photos (composant commun : docs/DESIGN.md § 21, démonstration dans ?page=guide).
+ * Carrousel de photos (composant commun : docs/DESIGN.md § 21, démonstration dans /guide).
  * Sans script, la première diapositive est affichée et les commandes restent masquées ; assets/js/app.js fait le reste.
  * Variables :
  *   $carrousel_nom       nom du carrousel pour les lecteurs d'écran (« Dukani en images ») ;

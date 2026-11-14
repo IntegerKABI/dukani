@@ -10,8 +10,7 @@
         <a href="<?= e(url($page_periode, $params_fixes + ['periode' => $periode_cle])) ?>"<?= $periode['cle'] === $periode_cle ? ' class="actif" aria-current="true"' : '' ?>><?= e($periode_libelle) ?></a>
         <?php endforeach; ?>
     </nav>
-    <form method="get" action="<?= e(base_url()) ?>" class="rapports-dates<?= $periode['cle'] === 'libre' ? ' rapports-dates-actives' : '' ?>">
-        <input type="hidden" name="page" value="<?= e($page_periode) ?>">
+    <form method="get" action="<?= e(url($page_periode)) ?>" class="rapports-dates<?= $periode['cle'] === 'libre' ? ' rapports-dates-actives' : '' ?>">
         <?php foreach ($params_fixes as $periode_param => $periode_valeur): ?>
         <input type="hidden" name="<?= e($periode_param) ?>" value="<?= e($periode_valeur) ?>">
         <?php endforeach; ?>

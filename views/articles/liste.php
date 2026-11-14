@@ -30,8 +30,7 @@ $filtre = $recherche !== '' || $categorie_id;
     <?php partiel('_recherche', ['page_liste' => 'articles', 'recherche' => $recherche, 'placeholder' => 'Nom, référence, modèle ou code-barres',
                                'params' => ['etat' => $archives ? 'archives' : null, 'categorie' => $categorie_id]]); ?>
     <?php if ($categories): ?>
-    <form method="get" action="<?= e(base_url()) ?>">
-        <input type="hidden" name="page" value="articles">
+    <form method="get" action="<?= e(url('articles')) ?>">
         <?php if ($archives): ?><input type="hidden" name="etat" value="archives"><?php endif; ?>
         <?php if ($recherche !== ''): ?><input type="hidden" name="q" value="<?= e($recherche) ?>"><?php endif; ?>
         <select class="outils-filtre" name="categorie" data-envoi-auto aria-label="Catégorie">

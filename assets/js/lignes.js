@@ -1,5 +1,5 @@
 // Dukani — lignes de saisie d'articles (ventes, achats, inventaires) : ajout et retrait de lignes, totaux, et
-// sélecteur d'articles qui interroge ?page=articles-recherche (nom, référence ou code-barres ; une douchette convient).
+// sélecteur d'articles qui interroge articles-recherche?q=… (nom, référence ou code-barres ; une douchette convient).
 // Chargé à la demande : vue('ventes/nouvelle', [..., 'scripts' => ['lignes']]). HTML attendu : docs/DESIGN.md, « Lignes de saisie ».
 //
 //   <div class="lignes-saisie" data-lignes data-devise="USD" data-prix="prix_vente">      (data-prix : prix_vente, prix_achat ou aucun)

@@ -7,7 +7,7 @@ même installation, chacune isolée. Cahier des charges d'origine : `docs/CAHIER
 - Langue de l'interface ET du code : **français** (variables, tables, classes CSS, messages, commentaires).
 - Architecture : **MVC maison** reprise d'UJUZIKA, **sans framework ni dépendance Composer/npm**. PHP 8.2+, MariaDB 10.4+, Apache.
 - Front : `assets/css/app.css` + `assets/js/app.js`, **aucun CDN, aucune ressource externe**, mobile d'abord (360 px).
-  Référence des composants : **`docs/DESIGN.md`** (à lire avant d'écrire une vue) et page vivante `?page=guide`.
+  Référence des composants : **`docs/DESIGN.md`** (à lire avant d'écrire une vue) et page vivante `/guide`.
 - **CSP stricte** (`style-src 'self'; script-src 'self'`) : jamais d'attribut `style=""`, de `<style>`, de `<script>` en ligne
   ni de `onclick=`. Un complément propre à un module va dans `assets/css/<module>.css` / `assets/js/<module>.js`
   (chargés seuls quand la vue est dans `views/<module>/`), jamais dans `app.css` / `app.js`.
@@ -21,7 +21,7 @@ php scripts/creer_admin.php "Nom" 0970000000 "mot de passe"   # administrateur d
 php tests/lancer.php [module]               # tests automatisés sur une base jetable dukani_test_<module>
 php tests/lancer.php recette                # recette de bout en bout : les 7 scénarios du cahier des charges, tous modules enchaînés
 php tests/invariants.php [base]             # contrôle (lecture seule) de la cohérence stock / caisse / ventes d'une base
-php tests/http.php vendeur "page=ventes"    # ouvre une page comme un compte de démonstration (code HTTP, flashs, erreurs PHP)
+php tests/http.php vendeur "ventes"         # ouvre une page comme un compte de démonstration (code HTTP, flashs, erreurs PHP)
 ```
 
 Site : http://localhost/boutiques/ — réglages du poste dans `config/config.local.php` (non versionné ; `debug => true` affiche les erreurs).
@@ -29,14 +29,14 @@ Site : http://localhost/boutiques/ — réglages du poste dans `config/config.lo
 ## Structure
 
 ```
-index.php              routeur unique : ?page=… → [Controleur, action] ; en-têtes de sécurité ; rattrape ErreurMetier
+index.php              routeur unique : /<page>[/<id>][?…] (adresse propre ; l'ancien ?page=… est redirigé) → [Controleur, action] ; en-têtes de sécurité ; rattrape ErreurMetier
 config/config.php      réglages ; config.local.php les surcharge ; Connexion.php (PDO singleton, bdd())
 config/routes/*.php    UNE table de routes par module : return ['page' => ['XControleur', 'action'], …];
 core/fonctions.php     e(), url(), vue(), partiel(), icone(), flash, CSRF, jeton_champ(), utilisateur(), boutique(), boutique_id(),
                        peut(), exiger_permission(), transaction(), argent(), convertir(), montant_saisi(), dates, recherche,
                        pagination(), periode_saisie(), exporter_csv(), envoyer_pdf(), repondre_json()
 core/Pdf.php           générateur de PDF d'une page, sans dépendance (texte, traits, rectangles) — passer les textes par texte_pdf()
-core/Depot.php         photos et justificatifs : contrôle du contenu, rangement hors du web, envoi par ?page=fichier
+core/Depot.php         photos et justificatifs : contrôle du contenu, rangement hors du web, envoi par /fichier/<id>
 models/                une classe statique par entité, requêtes préparées PDO, TOUJOURS filtrées par boutique_id()
 controllers/           XControleur : exiger_permission() en tête de chaque action, csrf_verifier() en tête de chaque POST
 views/<module>/        vues PHP ; views/layout/ (entete, pied), views/partiels/ (_pagination, _vide, _recherche, _filtres, icones)
@@ -129,6 +129,11 @@ Les prix d'achat, coûts de revient et marges ne s'affichent qu'avec `couts.voir
   aucun mouvement à cette date ou avant (`Tresorerie::mouvement` le refuse). Apports et retraits du propriétaire sont des
   natures distinctes des ventes et des charges. Une caisse n'est jamais négative, à aucun moment de son histoire : une
   sortie antidatée est refusée si le solde ne suffisait pas à sa date (`Tresorerie::soldeMinimumDepuis`).
+- **Mesure d'audience** (`models/Visite.php`, page « plateforme-visites » de l'administrateur de la plateforme) : `index.php`
+  appelle `Visite::noter($page)` après l'action, donc seules les pages GET affichées en code 200 comptent. Jamais d'adresse IP,
+  de signature de navigateur, d'URL complète ni d'identifiant de compte en clair : un visiteur n'est qu'une empreinte HMAC du
+  jour (sel tiré au hasard, détruit le lendemain). Toute nouvelle donnée de fréquentation doit être reflétée dans
+  `views/confidentialite.php`.
 - Hors connexion : seuls des **brouillons locaux** sont possibles (`data-brouillon` sur le formulaire, voir DESIGN.md) ;
   valider une vente, un paiement ou un mouvement de stock exige la connexion.
 
@@ -142,7 +147,7 @@ Socle (déjà écrit, ne pas modifier sans raison) :
   `solde($caisse_id, $jusqu_au)`, `derniereCloture`, `mouvementsDe($origine, $origine_id)`, `caisseSaisie($caisse_id, $devise)`.
 - `Operation::unique($action, $f)`, `Numero::suivant('V'|'A'|'I')`, `Journal::noter(...)`, `Depot::enregistrerEnvois($champ, $objet, $objet_id, $types)`,
   `Depot::liste`, `Depot::url($id)`, `Utilisateur::livreurs()`, `Utilisateur::tous($role)`.
-- `?page=articles-recherche&q=…` → JSON `{devise, taux, resultats: [{id, article_id, reference, libelle, code_barres, prix_vente, prix_achat|null, physique, reserve, disponible}]}`.
+- `articles-recherche?q=…` → JSON `{devise, taux, resultats: [{id, article_id, reference, libelle, code_barres, prix_vente, prix_achat|null, physique, reserve, disponible}]}`.
 
 Catalogue : `Client::trouver(int $id): ?array`, `Client::rechercher(string $q, int $limite = 10): array`,
 `Client::enregistrer(array $donnees, ?int $id = null): int` (clés : nom, telephone, email, adresse, commune, quartier, repere, notes ; lève ErreurMetier),

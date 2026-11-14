@@ -25,8 +25,7 @@ $filtres_actifs = array_filter(['personne' => $personne ?: null, 'type' => $fami
 
 <p class="discret">Qui a fait quoi, et quand : connexions, prix, annulations, remboursements, ajustements de stock, clôtures, comptes et réglages. Le journal ne se modifie pas.</p>
 
-<form method="get" action="<?= e(base_url()) ?>" class="outils parametres-filtres">
-    <input type="hidden" name="page" value="journal">
+<form method="get" action="<?= e(url('journal')) ?>" class="outils parametres-filtres">
     <select class="outils-filtre" name="personne" aria-label="Personne" data-envoi-auto>
         <option value="">Toutes les personnes</option>
         <?php foreach ($personnes as $p): ?>
@@ -50,8 +49,7 @@ $filtres_actifs = array_filter(['personne' => $personne ?: null, 'type' => $fami
 
 <details class="depliant espace-bas"<?= $periode['cle'] === 'libre' ? ' open' : '' ?>>
     <summary>Choisir des dates précises</summary>
-    <form method="get" action="<?= e(base_url()) ?>" class="depliant-corps">
-        <input type="hidden" name="page" value="journal">
+    <form method="get" action="<?= e(url('journal')) ?>" class="depliant-corps">
         <?php if ($personne): ?><input type="hidden" name="personne" value="<?= (int) $personne ?>"><?php endif; ?>
         <?php if ($famille !== ''): ?><input type="hidden" name="type" value="<?= e($famille) ?>"><?php endif; ?>
         <div class="champs champs-3">

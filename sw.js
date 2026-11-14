@@ -3,7 +3,7 @@
 // Ce qu'il garde en cache : la coque seulement — feuilles de style, scripts, logo, icônes (assets/) et la page de
 // repli « hors connexion ». Rien d'autre.
 // Ce qu'il ne garde JAMAIS : une page de l'application (elle contient les données d'une boutique : pas de fuite
-// entre comptes sur un téléphone partagé), une réponse à un POST, une réponse JSON, un fichier déposé (?page=fichier).
+// entre comptes sur un téléphone partagé), une réponse à un POST, une réponse JSON, un fichier déposé (page « fichier »).
 //
 // Stratégies : pages HTML → réseau d'abord, repli sur la page hors connexion si le réseau ne répond pas ;
 //              assets/ → cache d'abord (chaque fichier porte ?v=<date de modification> : une nouvelle version = une
@@ -11,9 +11,10 @@
 // Les photos des carrousels (assets/img/carrousel/) ne sont PAS dans la coque : rien n'est téléchargé d'avance, une
 // photo n'entre en cache que le jour où elle est affichée.
 // Changer VERSION vide le cache de tous les appareils à leur prochaine visite (v2 : nouvelles couleurs, icônes redessinées —
-// les PNG du manifeste n'ont pas de ?v=, seul le changement de version les renouvelle).
-const VERSION = 'dukani-v2';
-const HORS_LIGNE = './?page=hors-ligne';
+// les PNG du manifeste n'ont pas de ?v=, seul le changement de version les renouvelle ; v3 : adresses propres, la page de
+// repli n'est plus « ?page=hors-ligne » mais « hors-ligne »).
+const VERSION = 'dukani-v3';
+const HORS_LIGNE = './hors-ligne';
 const COQUE = [
     'assets/css/app.css',
     'assets/js/app.js',

@@ -28,11 +28,17 @@ function base_url(): string {
     return rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/\\') . '/';
 }
 
+/**
+ * Adresse propre d'une page : url('vente', ['id' => 3]) → « /boutiques/vente/3 » ; url('ventes', ['q' => 'x']) →
+ * « /boutiques/ventes?q=x » ; url() → « /boutiques/ ». L'identifiant d'une fiche va dans le chemin, le reste en paramètres.
+ */
 function url(string $page = 'accueil', array $params = []): string {
-    if ($page === 'accueil' && !$params) {
-        return base_url();
+    $chemin = $page === 'accueil' ? '' : $page;
+    if ($chemin !== '' && isset($params['id']) && preg_match('/^[1-9]\d{0,9}$/', (string) $params['id'])) {
+        $chemin .= '/' . $params['id'];
+        unset($params['id']);
     }
-    return base_url() . '?' . http_build_query(['page' => $page] + $params);
+    return base_url() . $chemin . ($params ? '?' . http_build_query($params) : '');
 }
 
 /** Adresse complète (https://…) d'un chemin produit par url() ou asset(). En ligne, url_site doit être réglé. */
@@ -46,8 +52,33 @@ function absolu(string $chemin): string {
     return $origine . $chemin;
 }
 
+/**
+ * Chemin de l'adresse découpé en [page, identifiant] : « /boutiques/vente/3 » → ['vente', 3], « /boutiques/ventes » →
+ * ['ventes', null], la racine du site → ['', null]. Le .htaccess envoie ces chemins à index.php ; le serveur intégré de
+ * PHP (php -S, tests) le fait de lui-même.
+ */
+function chemin_demande(): array {
+    $chemin = rawurldecode((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
+    $base = base_url();
+    $reste = str_starts_with($chemin, $base) ? substr($chemin, strlen($base)) : '';
+    if ($reste === 'index.php') {
+        return ['', null];
+    }
+    if (preg_match('#^([a-z][a-z0-9\-]*)/([1-9]\d{0,9})$#', $reste, $m)) {
+        return [$m[1], $m[2]];
+    }
+    return [$reste, null];
+}
+
+/** Page demandée par le chemin de l'adresse (« /boutiques/vente/3 » → « vente ») ; '' pour la racine du site. */
+function page_du_chemin(): string {
+    return chemin_demande()[0];
+}
+
+/** Page courante : le chemin de l'adresse, sinon l'ancien paramètre ?page= (favoris, scripts), sinon l'accueil. */
 function page_courante(): string {
-    return (string) ($_GET['page'] ?? 'accueil');
+    $page = page_du_chemin();
+    return $page !== '' ? $page : (string) ($_GET['page'] ?? 'accueil');
 }
 
 function actif(string ...$pages): string {
@@ -82,9 +113,9 @@ function rediriger(string $url): void {
     exit;
 }
 
-/** N'accepte que les retours internes (« ?page=… ») pour éviter les redirections ouvertes. */
+/** N'accepte que les retours internes (« inventaire/3?p=2 », relatifs au site) pour éviter les redirections ouvertes. */
 function retour_sur(?string $retour, string $defaut): string {
-    if ($retour && preg_match('/^\?page=[a-z\-]+(&[A-Za-z0-9_=%\-]*)*$/', $retour)) {
+    if ($retour && preg_match('/^[a-z][a-z0-9\-]*(\/[1-9]\d{0,9})?(\?[A-Za-z0-9_=%\-]*(&[A-Za-z0-9_=%\-]*)*)?$/', $retour)) {
         return base_url() . $retour;
     }
     return $defaut;
@@ -93,10 +124,16 @@ function retour_sur(?string $retour, string $defaut): string {
 /** Page précédente si elle appartient au site (retour après une erreur de formulaire), sinon $defaut. */
 function page_precedente(string $defaut): string {
     $ref = (string) ($_SERVER['HTTP_REFERER'] ?? '');
-    $requete = parse_url($ref, PHP_URL_QUERY);
-    if ($ref !== '' && parse_url($ref, PHP_URL_HOST) === ($_SERVER['SERVER_NAME'] ?? '') && is_string($requete)
-        && preg_match('/^page=[a-z\-]+(&[A-Za-z0-9_=%\-.+]*)*$/', $requete)) {
-        return base_url() . '?' . $requete;
+    if ($ref === '' || parse_url($ref, PHP_URL_HOST) !== ($_SERVER['SERVER_NAME'] ?? '')) {
+        return $defaut;
+    }
+    $chemin = (string) parse_url($ref, PHP_URL_PATH);
+    $requete = (string) parse_url($ref, PHP_URL_QUERY);
+    $base = base_url();
+    $page = str_starts_with($chemin, $base) ? substr($chemin, strlen($base)) : null;
+    if ($page !== null && preg_match('#^([a-z][a-z0-9\-]*(/[1-9]\d{0,9})?)?$#', $page)
+        && ($requete === '' || preg_match('/^[A-Za-z0-9_=%\-.+]+(&[A-Za-z0-9_=%\-.+]*)*$/', $requete))) {
+        return $base . $page . ($requete !== '' ? '?' . $requete : '');
     }
     return $defaut;
 }
@@ -264,8 +301,8 @@ function exiger_connexion(): array {
         rediriger(url('profil'));
     }
     if (empty($u['boutique_id'])) {
-        // Administrateur de la plateforme : il n'a pas de boutique, seulement la page « plateforme ».
-        if (page_courante() !== 'plateforme' && page_courante() !== 'profil') {
+        // Administrateur de la plateforme : il n'a pas de boutique, seulement les pages « plateforme ».
+        if (!in_array(page_courante(), ['plateforme', 'plateforme-visites', 'profil'], true)) {
             rediriger(url('plateforme'));
         }
     }
@@ -309,7 +346,7 @@ function menu_application(): array {
         ['agents', 'Agents', 'agents', ['agents.voir'], ['agents', 'agent', 'agent-nouveau', 'agent-modifier', 'remuneration']],
         ['fournisseurs', 'Fournisseurs', 'fournisseurs', ['fournisseurs.voir'], ['fournisseurs', 'fournisseur', 'fournisseur-nouveau', 'fournisseur-modifier']],
         ['rapports', 'Rapports', 'rapports', ['rapports.voir'], ['rapports', 'rapport']],
-        ['parametres', 'Paramètres', 'parametres', ['parametres.gerer'], ['parametres', 'utilisateurs', 'utilisateur', 'journal', 'sauvegardes']],
+        ['parametres', 'Paramètres', 'parametres', ['parametres.gerer'], ['parametres', 'utilisateurs', 'utilisateur', 'journal', 'sauvegarde']],
     ];
     $menu = [];
     foreach ($entrees as [$page, $libelle, $icone, $permissions, $actives]) {

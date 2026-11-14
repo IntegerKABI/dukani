@@ -113,7 +113,7 @@ class ClientControleur {
     }
 
     /**
-     * Recherche au fil de la saisie pour le formulaire de vente (?page=clients-recherche&q=…) :
+     * Recherche au fil de la saisie pour le formulaire de vente (clients-recherche?q=…) :
      * JSON {resultats: [{id, nom, telephone, telephone_affiche, adresse, commune, quartier, repere}]}.
      */
     public function recherche(): void {

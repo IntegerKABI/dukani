@@ -30,8 +30,7 @@ $filtre_en_cours = $recherche !== '' || $type !== null || $periode !== null;
 <div class="outils">
     <?php partiel('_recherche', ['page_liste' => 'stock-mouvements', 'recherche' => $recherche, 'placeholder' => 'Article ou motif',
                                  'params' => array_diff_key($params, ['q' => 1])]); ?>
-    <form method="get" action="<?= e(base_url()) ?>" class="stock-filtres">
-        <input type="hidden" name="page" value="stock-mouvements">
+    <form method="get" action="<?= e(url('stock-mouvements')) ?>" class="stock-filtres">
         <?php if ($recherche !== ''): ?><input type="hidden" name="q" value="<?= e($recherche) ?>"><?php endif; ?>
         <select class="outils-filtre" name="type" aria-label="Type de mouvement" data-envoi-auto>
             <option value="">Tous les types</option>

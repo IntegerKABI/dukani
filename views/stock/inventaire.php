@@ -12,7 +12,7 @@ $brouillon = $inventaire['statut'] === 'brouillon';
 $saisissable = $brouillon && peut('stock.inventorier');
 $validable = $brouillon && peut('stock.ajuster');
 $params = array_filter(['id' => $id, 'vue' => $vue, 'q' => $recherche]);
-$retour = '?' . http_build_query(['page' => 'inventaire'] + $params + ($pagination['page'] > 1 ? ['p' => $pagination['page']] : []), '', '&', PHP_QUERY_RFC3986);
+$retour = substr(url('inventaire', $params + ($pagination['page'] > 1 ? ['p' => $pagination['page']] : [])), strlen(base_url()));
 $signe = fn(int $n) => $n > 0 ? '+' . nombre($n) : ($n < 0 ? '−' . nombre(abs($n)) : '0');
 $restantes = $inventaire['lignes'] - $inventaire['comptees'];
 ?>

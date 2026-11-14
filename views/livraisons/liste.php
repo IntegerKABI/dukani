@@ -21,8 +21,7 @@ $total = array_sum($comptes);
     <?php partiel('_recherche', ['page_liste' => 'livraisons', 'recherche' => $recherche, 'placeholder' => 'Client, téléphone, n° de commande, quartier',
                                  'params' => ['statut' => $statut, 'livreur' => $livreur_id ?: null]]); ?>
     <?php if ($livreurs): ?>
-    <form method="get" action="<?= e(base_url()) ?>">
-        <input type="hidden" name="page" value="livraisons">
+    <form method="get" action="<?= e(url('livraisons')) ?>">
         <?php if ($statut): ?><input type="hidden" name="statut" value="<?= e($statut) ?>"><?php endif; ?>
         <?php if ($recherche !== ''): ?><input type="hidden" name="q" value="<?= e($recherche) ?>"><?php endif; ?>
         <select class="outils-filtre" name="livreur" data-envoi-auto aria-label="Filtrer par livreur">

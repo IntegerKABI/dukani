@@ -1,0 +1,38 @@
+/* Dukani — compléments de l'administration de la plateforme (views/plateforme/). Composants communs : app.css. */
+
+/* Dates libres : deux champs et un bouton sur une ligne, même à 360 px. */
+.plateforme-dates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; flex: 1 1 100%; }
+.plateforme-dates .champ { flex: 1 1 130px; max-width: 200px; }
+.plateforme-dates-actives input { border-color: var(--bleu); }
+@media (max-width: 479px) { .plateforme-dates .bouton { flex: 1 1 100%; } }
+
+/* Variation posée sur la tuile bleue : le vert et le rouge d'état n'y sont pas lisibles, le sens est porté par ▲ / ▼. */
+.tuile-accent .tuile-variation, .tuile-accent .tuile-variation.hausse, .tuile-accent .tuile-variation.baisse { color: var(--blanc); }
+.tuile-accent .tuile-variation .discret { color: var(--bleu-clair); }
+
+/* Graphique des visites : barres SVG empilées (comptes en bas, site public au-dessus), étirées sur la largeur de la carte. */
+.plateforme-graphique { margin: 0; }
+.plateforme-barres { display: block; }
+.plateforme-colonne { fill: transparent; }
+.plateforme-barres g:hover .plateforme-colonne { fill: var(--bleu-pale); }
+.plateforme-barre-public { fill: var(--bleu); }
+.plateforme-barre-comptes { fill: var(--vert-fonce); }
+.plateforme-axe { stroke: var(--gris-doux); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.plateforme-repere { stroke: var(--bord); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.plateforme-jours { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 4px 0 8px; padding: 0; list-style: none;
+                    color: var(--gris); font-size: .7rem; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.plateforme-legende { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--gris); font-size: .8rem; }
+.plateforme-legende li::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: var(--rayon-petit); vertical-align: -1px; }
+.plateforme-legende-public::before { background: var(--bleu); }
+.plateforme-legende-comptes::before { background: var(--vert-fonce); }
+.plateforme-graphique figcaption { margin: 0; }
+.plateforme-chiffres { margin-top: 12px; box-shadow: none; }
+
+.plateforme-blocs { align-items: start; }
+.plateforme-rien { margin: 0; padding: 16px; }
+@media (min-width: 960px) { .plateforme-rien { padding: 16px 20px; } }
+
+@media print {
+    .plateforme-barre-public, .plateforme-legende-public::before { fill: var(--encre); background: var(--encre); }
+    .plateforme-barre-comptes, .plateforme-legende-comptes::before { fill: var(--gris-doux); background: var(--gris-doux); }
+}

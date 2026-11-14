@@ -1,5 +1,5 @@
 // Dukani — comportements communs à toutes les pages. Aucune dépendance ; tout est piloté par des attributs data-*
-// (la CSP interdit les scripts et les styles en ligne). Référence : docs/DESIGN.md, démonstration : ?page=guide.
+// (la CSP interdit les scripts et les styles en ligne). Référence : docs/DESIGN.md, démonstration : page « guide ».
 // Un script propre à un module va dans assets/js/<module>.js (chargé automatiquement) et s'appuie sur window.Dukani.
 (() => {
     'use strict';
@@ -30,8 +30,17 @@
         return texte !== '' && Number.isFinite(n) ? n : 0;
     }
 
-    /** Adresse d'une page : Dukani.url('vente', { id: 3 }) → « /…/?page=vente&id=3 ». */
-    const url = (page, params = {}) => BASE + '?' + new URLSearchParams({ page, ...params });
+    /** Adresse propre d'une page, comme url() côté PHP : Dukani.url('vente', { id: 3 }) → « /…/vente/3 ». */
+    const url = (page, params = {}) => {
+        const reste = { ...params };
+        let chemin = page === 'accueil' ? '' : page;
+        if (chemin && /^[1-9]\d{0,9}$/.test(String(reste.id ?? ''))) {
+            chemin += '/' + reste.id;
+            delete reste.id;
+        }
+        const requete = new URLSearchParams(reste).toString();
+        return BASE + chemin + (requete ? '?' + requete : '');
+    };
 
     // ------------------------------------------------------------------ Petites icônes créées côté client
     const TRACES = {

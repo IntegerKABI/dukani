@@ -52,8 +52,7 @@ $principale = devise_principale();
     <?php partiel('_recherche', ['page_liste' => 'stock', 'recherche' => $recherche, 'placeholder' => 'Nom, référence ou code-barres',
                                  'params' => ['niveau' => $niveau, 'categorie' => $categorie_id]]); ?>
     <?php if ($categories): ?>
-    <form method="get" action="<?= e(base_url()) ?>">
-        <input type="hidden" name="page" value="stock">
+    <form method="get" action="<?= e(url('stock')) ?>">
         <?php if ($recherche !== ''): ?><input type="hidden" name="q" value="<?= e($recherche) ?>"><?php endif; ?>
         <?php if ($niveau !== null): ?><input type="hidden" name="niveau" value="<?= e($niveau) ?>"><?php endif; ?>
         <select class="outils-filtre" name="categorie" aria-label="Catégorie" data-envoi-auto>

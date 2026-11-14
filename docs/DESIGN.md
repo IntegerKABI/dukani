@@ -1,6 +1,6 @@
 # Dukani — référence de l'interface
 
-Pour qui écrit une vue. Tout ce qui est décrit ici existe dans `assets/css/app.css` et `assets/js/app.js`, et se voit en vrai sur **`?page=guide`** (connecté). Copiez le HTML, changez le contenu.
+Pour qui écrit une vue. Tout ce qui est décrit ici existe dans `assets/css/app.css` et `assets/js/app.js`, et se voit en vrai sur **`/guide`** (connecté). Copiez le HTML, changez le contenu.
 
 ## 1. Règles
 
@@ -481,7 +481,7 @@ Formulaire de vente, d'achat ou d'inventaire. Chargez le script : `vue('ventes/n
 Ce que fait `lignes.js` :
 
 - `__i__` devient l'indice de la ligne ; les indices restent **0, 1, 2… sans trou** après un retrait (côté PHP : `$_POST['lignes'][0]['quantite']`). Le champ `libelle` n'est là que pour l'affichage et le brouillon : le serveur l'ignore et relit l'article par `variante_id`.
-- Le champ de recherche interroge `?page=articles-recherche&q=…` (nom, référence, code-barres). Flèches et Entrée au clavier ; une **douchette** convient (code + Entrée choisit l'article). Un article déjà présent voit sa quantité augmenter au lieu d'être répété.
+- Le champ de recherche interroge `articles-recherche?q=…` (nom, référence, code-barres). Flèches et Entrée au clavier ; une **douchette** convient (code + Entrée choisit l'article). Un article déjà présent voit sa quantité augmenter au lieu d'être répété.
 - Au choix d'un article : identifiant, libellé, prix (converti dans la devise du document), « Réf. · n disponibles ». Totaux de ligne et total général recalculés à chaque frappe (`[data-total]` dans le bloc, `[data-total-de="#id"]` ailleurs).
 
 | Attribut du bloc `data-lignes` | Effet |
@@ -620,7 +620,7 @@ Une icône de plus : même grille de 24, trait de 1.8, formes simples ; ajoutez-
 
 ## 21. Carrousel, photos et pages publiques
 
-**Carrousel** : partiel `_carrousel` (HTML), section 17 de `app.css`, `initCarrousel` dans `app.js`. À voir dans `?page=guide`, en vrai sur la page d'accueil.
+**Carrousel** : partiel `_carrousel` (HTML), section 17 de `app.css`, `initCarrousel` dans `app.js`. À voir dans `/guide`, en vrai sur la page d'accueil.
 
 ```php
 <?php partiel('_carrousel', [

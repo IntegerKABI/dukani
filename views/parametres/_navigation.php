@@ -17,7 +17,7 @@ if (peut('journal.voir')) {
     $nav_onglets['journal'] = ['Journal', url('journal')];
 }
 if (peut('sauvegardes.gerer')) {
-    $nav_onglets['sauvegardes'] = ['Sauvegarde', url('sauvegardes')];
+    $nav_onglets['sauvegardes'] = ['Sauvegarde', url('sauvegarde')];
 }
 ?>
 <nav class="onglets" aria-label="Sections des paramètres">

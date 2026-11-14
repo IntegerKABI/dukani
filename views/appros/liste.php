@@ -45,8 +45,7 @@ $filtre_en_cours = $recherche !== '' || $statut !== null || $periode !== null;
 <div class="outils">
     <?php partiel('_recherche', ['page_liste' => 'appros', 'recherche' => $recherche, 'placeholder' => 'Numéro ou fournisseur',
                                  'params' => array_diff_key($params, ['q' => 1]) + ['statut' => $statut]]); ?>
-    <form method="get" action="<?= e(base_url()) ?>">
-        <input type="hidden" name="page" value="appros">
+    <form method="get" action="<?= e(url('appros')) ?>">
         <?php if ($recherche !== ''): ?><input type="hidden" name="q" value="<?= e($recherche) ?>"><?php endif; ?>
         <?php if ($statut !== null): ?><input type="hidden" name="statut" value="<?= e($statut) ?>"><?php endif; ?>
         <select class="outils-filtre" name="periode" aria-label="Période de l'achat" data-envoi-auto>

@@ -663,6 +663,39 @@ CREATE TABLE IF NOT EXISTS depenses (
     CONSTRAINT fk_depense_categorie FOREIGN KEY (categorie_id) REFERENCES depense_categories(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+-- ------------------------------------------------------------------ Mesure d'audience de la plateforme (models/Visite.php)
+-- Sans cookie ni traceur, et sans rien qui permette de retrouver une personne : ni adresse IP, ni navigateur, ni adresse
+-- complète des pages. Lue seulement par l'administrateur de la plateforme (page « plateforme-visites »).
+
+-- Un visiteur par jour : empreinte du jour (compte connecté, sinon adresse IP + navigateur) salée par visites_sels.
+CREATE TABLE IF NOT EXISTS visites (
+    jour DATE NOT NULL,
+    visiteur CHAR(32) NOT NULL,                                  -- empreinte, impossible à recalculer une fois le sel du jour détruit
+    connecte TINYINT(1) NOT NULL DEFAULT 0,                      -- 1 : compte d'une boutique connecté ; 0 : visiteur du site public
+    boutique_id INT UNSIGNED NULL,                               -- boutique du compte connecté (NULL : site public)
+    appareil ENUM('mobile','tablette','ordinateur') NOT NULL DEFAULT 'ordinateur',
+    provenance VARCHAR(100) NULL,                                -- nom du site d'où arrive la première page du jour (NULL : accès direct)
+    pages_vues INT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (jour, visiteur),
+    INDEX idx_visite_boutique (boutique_id, jour),
+    CONSTRAINT fk_visite_boutique FOREIGN KEY (boutique_id) REFERENCES boutiques(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Pages vues par jour, par route (« vente », jamais « vente/12?q=… ») et par espace.
+CREATE TABLE IF NOT EXISTS visites_pages (
+    jour DATE NOT NULL,
+    page VARCHAR(60) NOT NULL,
+    espace ENUM('public','application') NOT NULL,
+    vues INT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (jour, page, espace)
+) ENGINE=InnoDB;
+
+-- Sel du jour, tiré au hasard ; celui des jours passés est effacé : leurs empreintes ne peuvent plus être reliées à personne.
+CREATE TABLE IF NOT EXISTS visites_sels (
+    jour DATE NOT NULL PRIMARY KEY,
+    sel CHAR(64) NOT NULL
+) ENGINE=InnoDB;
+
 -- ------------------------------------------------------------------ Mises à niveau (ALTER … IF NOT EXISTS, sans effet sur une base récente)
 
 -- Mot de passe provisoire (créé ou réinitialisé par un administrateur) : la personne doit le changer à sa première connexion.

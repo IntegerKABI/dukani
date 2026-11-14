@@ -1,6 +1,6 @@
 // Dukani — module Ventes (chargé d'office pour les vues views/ventes/…, après app.js et lignes.js).
 //   1. Formulaire de vente (data-ventes-formulaire) : mode de remise, devise, remise, frais et total, recherche d'un
-//      client enregistré (?page=clients-recherche), caisse proposée pour la vente comptoir.
+//      client enregistré (clients-recherche?q=…), caisse proposée pour la vente comptoir.
 //   2. Fenêtres « Encaisser » et « Rembourser » de la fiche (data-ventes-argent) : montant proposé dans la devise
 //      choisie, caisses de cette devise.
 // Rien ici ne décide : le serveur recalcule les prix, la remise autorisée, le total et le reste à payer.

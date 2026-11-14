@@ -4,7 +4,7 @@
  * Variables : $section ('sauvegardes'), $derniere (dernière sauvegarde complète du serveur visible d'ici :
  *             ['date' => 'AAAA-MM-JJ HH:MM:SS', 'taille' => octets, 'fichiers' => chemin|null…] ou null),
  *             $exports (5 derniers téléchargements : cree_le, auteur), $a_garder (nombre de sauvegardes conservées).
- * Envoi : POST url('sauvegardes') → fichier JSON (Content-Disposition: attachment).
+ * Envoi : POST url('sauvegarde') → fichier JSON (Content-Disposition: attachment).
  */
 $age_jours = $derniere && $derniere['date'] ? (int) floor((time() - strtotime($derniere['date'])) / 86400) : null;
 ?>
@@ -28,7 +28,7 @@ $age_jours = $derniere && $derniere['date'] ? (int) floor((time() - strtotime($d
             <li>Les photos et justificatifs n'y sont pas : le fichier en donne seulement la liste.</li>
             <li>Format JSON, lisible par un informaticien ou un autre logiciel : vos données restent les vôtres.</li>
         </ul>
-        <form method="post" action="<?= e(url('sauvegardes')) ?>" data-telechargement class="espace-haut">
+        <form method="post" action="<?= e(url('sauvegarde')) ?>" data-telechargement class="espace-haut">
             <?= csrf_champ() ?>
             <button class="bouton" data-en-ligne><?= icone('telecharger', 18) ?> Télécharger mes données</button>
         </form>

@@ -18,8 +18,7 @@
 
 <?php $onglet = 'clotures'; require __DIR__ . '/_onglets.php'; ?>
 
-<form method="get" action="<?= e(base_url()) ?>" class="outils">
-    <input type="hidden" name="page" value="caisse-clotures">
+<form method="get" action="<?= e(url('caisse-clotures')) ?>" class="outils">
     <select class="outils-filtre" name="caisse_id" aria-label="Caisse ou compte" data-envoi-auto>
         <option value="">Toutes les caisses</option>
         <?php foreach ($caisses as $c): ?>

@@ -12,4 +12,5 @@ return [
     'articles-recherche' => ['SocleControleur', 'rechercheArticles'],
     'guide'              => ['SocleControleur', 'guide'],
     'plateforme'         => ['SocleControleur', 'plateforme'],
+    'plateforme-visites' => ['SocleControleur', 'visites'],
 ];

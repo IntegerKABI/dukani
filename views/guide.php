@@ -1,6 +1,6 @@
 <?php
 /**
- * Guide de style vivant (?page=guide, compte connecté) : tous les composants de assets/css/app.css avec de faux contenus.
+ * Guide de style vivant (/guide, compte connecté) : tous les composants de assets/css/app.css avec de faux contenus.
  * Aucune variable attendue. Le HTML à copier et les variantes sont décrits dans docs/DESIGN.md.
  * Ses quelques styles propres (nuancier, grille d'icônes) sont dans assets/css/guide.css : l'exemple à suivre pour un module.
  * Le carrousel de démonstration reprend les photos des pages publiques (views/partiels/photos.php).
@@ -375,8 +375,7 @@ $guide_ventes = [
     <div class="carte">
         <div class="boutons">
             <button type="button" class="bouton bouton-contour" data-ouvrir="#guide-modale">Ouvrir une modale (data-ouvrir)</button>
-            <form method="get" action="<?= e(base_url()) ?>" data-confirmer="Annuler la vente V-00128 ? Le stock réservé sera libéré." data-confirmer-libelle="Annuler la vente">
-                <input type="hidden" name="page" value="guide">
+            <form method="get" action="<?= e(url('guide')) ?>" data-confirmer="Annuler la vente V-00128 ? Le stock réservé sera libéré." data-confirmer-libelle="Annuler la vente">
                 <button class="bouton bouton-danger bouton-contour">Action à confirmer (data-confirmer)</button>
             </form>
             <a href="<?= e(url('guide')) ?>#modales" class="bouton bouton-discret" data-confirmer="Quitter cette page ?">Lien à confirmer</a>
@@ -506,7 +505,7 @@ $guide_ventes = [
 <section class="guide-section" id="saisie">
     <h2>Lignes de saisie, totaux, brouillon et barre d'actions</h2>
     <p class="discret">Formulaire de démonstration : la saisie est gardée en brouillon sur l'appareil (<code>data-brouillon</code>), la recherche d'articles interroge
-        <code>?page=articles-recherche</code>, et la barre d'actions reste collée en bas de l'écran sur téléphone.</p>
+        <code>articles-recherche</code>, et la barre d'actions reste collée en bas de l'écran sur téléphone.</p>
     <form method="post" action="<?= e(url('guide')) ?>#saisie" data-brouillon="guide-vente">
         <?= csrf_champ() ?>
         <div class="champs espace-bas">

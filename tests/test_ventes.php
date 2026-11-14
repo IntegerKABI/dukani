@@ -546,7 +546,7 @@ $sans_erreur = function (array $r, string $quoi, int $code = 200): void {
     $erreurs = ClientHttp::erreursPhp($r['corps']);
     verifier($r['code'] === $code && !$erreurs, "$quoi : HTTP $code, aucune erreur PHP" . ($r['code'] !== $code ? " (obtenu : {$r['code']})" : '') . ($erreurs ? ' (' . $erreurs[0] . ')' : ''));
 };
-$identifiant = fn(array $r): int => preg_match('/[?&]id=(\d+)/', $r['adresse'], $m) ? (int) $m[1] : 0;
+$identifiant = fn(array $r): int => preg_match('#/[a-z-]+/(\d+)(\?|$)#', $r['adresse'], $m) ? (int) $m[1] : 0;
 
 // Vendeur : pages, vente confirmée avec un prix falsifié, acompte envoyé deux fois avec le même jeton.
 $vendeur = new ClientHttp();
@@ -563,7 +563,7 @@ $r = $vendeur->post('vente-nouvelle', ['canal' => 'boutique', 'mode_remise' => '
                                        'jeton' => $vendeur->jeton($formulaire['corps'])]);
 $vente_http = $identifiant($r);
 $sans_erreur($r, 'Vendeur, vente enregistrée et confirmée (fiche affichée)');
-verifier($vente_http > 0 && str_contains($r['adresse'], 'page=vente&'), 'Après l\'envoi, redirection vers la fiche de la vente');
+verifier($vente_http > 0 && str_contains($r['adresse'], '/vente/'), 'Après l\'envoi, redirection vers la fiche de la vente');
 verifier(str_contains($r['corps'], argent(10, 'USD')) && !str_contains($r['corps'], '0,01'), 'Prix posté falsifié (0,01 $) ignoré par HTTP : la vente vaut 10 $');
 verifier(!str_contains($r['corps'], 'Coût unitaire') && !str_contains($r['corps'], 'titre-marge'), 'Le vendeur ne voit ni coût ni marge');
 $caisse_demo = preg_match('/<option value="(\d+)" data-devise="USD" data-type="caisse"/', $r['corps'], $m) ? (int) $m[1] : 0;
@@ -659,7 +659,7 @@ $sans_erreur($r, 'Propriétaire, commande modifiée');
 verifier(str_contains($r['corps'], 'Commande modifiée') && str_contains($r['corps'], 'WhatsApp'), 'La fiche reflète la modification');
 $r = $admin->post('vente-nouvelle', ['canal' => 'boutique', 'mode_remise' => 'boutique', 'devise' => 'USD', 'suite' => 'confirmer',
                                      'lignes' => [['variante_id' => $variante_demo, 'quantite' => '100000']], 'jeton' => $admin->jeton($admin->get('vente-nouvelle')['corps'])]);
-verifier(str_contains($r['adresse'], 'page=vente-nouvelle') && str_contains($r['corps'], 'Stock insuffisant') && str_contains($r['corps'], 'value="100000"'),
+verifier(str_contains($r['adresse'], '/vente-nouvelle') && str_contains($r['corps'], 'Stock insuffisant') && str_contains($r['corps'], 'value="100000"'),
          'Stock insuffisant par HTTP : retour au formulaire, message affiché, saisie conservée');
 $r = $admin->post('vente-action', ['id' => $attente_http, 'action' => 'annuler', 'motif' => '', 'formulaire' => 'annulation']);
 verifier(in_array('erreur', array_column(ClientHttp::flashs($r['corps']), 'type'), true) && !str_contains($r['corps'], 'Vente annulée le'), 'Annulation sans motif refusée par HTTP');

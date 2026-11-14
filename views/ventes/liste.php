@@ -37,8 +37,7 @@ $filtre = $recherche !== '' || $paiement !== null || $periode !== null;
 <div class="outils">
     <?php partiel('_recherche', ['page_liste' => 'ventes', 'recherche' => $recherche, 'placeholder' => 'Numéro, client ou téléphone',
                                  'params' => ['statut' => $statut] + $params]); ?>
-    <form method="get" action="<?= e(base_url()) ?>" class="ventes-filtres">
-        <input type="hidden" name="page" value="ventes">
+    <form method="get" action="<?= e(url('ventes')) ?>" class="ventes-filtres">
         <?php foreach (array_filter(['statut' => $statut, 'q' => $recherche]) as $cle => $valeur): ?>
         <input type="hidden" name="<?= e($cle) ?>" value="<?= e($valeur) ?>">
         <?php endforeach; ?>

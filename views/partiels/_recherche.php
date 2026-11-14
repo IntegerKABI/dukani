@@ -9,9 +9,14 @@
  * Usage : partiel('_recherche', ['page_liste' => 'ventes', 'recherche' => $recherche, 'placeholder' => 'Client ou numéro', 'params' => ['statut' => $statut]]);
  */
 ?>
-<form method="get" action="<?= e(base_url()) ?>" class="recherche" role="search">
-    <input type="hidden" name="page" value="<?= e($page_liste ?? page_courante()) ?>">
-    <?php foreach (($params ?? []) as $rech_cle => $rech_valeur): if ($rech_valeur === null || $rech_valeur === '' || is_array($rech_valeur)) continue; ?>
+<?php
+// L'identifiant d'une fiche (recherche dans un inventaire) va dans l'adresse du formulaire (inventaire/3), pas en champ caché.
+$rech_params = $params ?? [];
+$rech_id = $rech_params['id'] ?? null;
+unset($rech_params['id']);
+?>
+<form method="get" action="<?= e(url($page_liste ?? page_courante(), $rech_id ? ['id' => $rech_id] : [])) ?>" class="recherche" role="search">
+    <?php foreach ($rech_params as $rech_cle => $rech_valeur): if ($rech_valeur === null || $rech_valeur === '' || is_array($rech_valeur)) continue; ?>
     <input type="hidden" name="<?= e($rech_cle) ?>" value="<?= e($rech_valeur) ?>">
     <?php endforeach; ?>
     <div class="champ-recherche">

@@ -9,7 +9,7 @@ Aucune dépendance à télécharger (ni Composer, ni npm), aucun service externe
 |---|---|---|
 | PHP | 8.2 ou plus récent | extensions `pdo_mysql`, `mbstring`, `fileinfo`, `zlib` (sauvegardes) ; `curl` pour les tests seulement |
 | MariaDB | 10.4 ou plus récent | le schéma utilise `ADD COLUMN IF NOT EXISTS` et des contraintes `CHECK` ; MySQL 8 n'a pas été essayé |
-| Apache | 2.4 | `mod_rewrite` actif et `AllowOverride All` : le `.htaccess` ferme l'accès web à tout sauf `index.php`, `sw.js`, `manifest.webmanifest` et `assets/` |
+| Apache | 2.4 | `mod_rewrite` actif et `AllowOverride All` : le `.htaccess` ferme l'accès web à tout sauf `index.php`, `sw.js`, `manifest.webmanifest` et `assets/`, et sert les adresses propres (`/boutiques/ventes`) par `index.php` |
 | PHP en ligne de commande | même version | pour `scripts/installer.php`, les sauvegardes et les tests |
 
 Nginx n'est pas pris en charge tel quel : les interdictions du `.htaccess` devraient y être réécrites à la main.
@@ -134,6 +134,13 @@ php scripts/creer_admin.php "Nom complet" 0970000000 "mot de passe d'au moins 10
 
 Le numéro ne doit pas être celui d'un compte de boutique. Relancer la commande avec le même numéro change le nom et le
 mot de passe. Ce compte se connecte par la page de connexion habituelle et arrive sur « Plateforme ».
+
+La rubrique **Visites** lui montre la fréquentation de la plateforme : visiteurs du site public, comptes et boutiques
+actifs, pages vues, sites d'où viennent les visiteurs, appareils, boutiques les plus actives, par période, avec export
+CSV. La mesure est faite par Dukani lui-même, sans cookie ni outil extérieur : aucune adresse IP ni signature de
+navigateur n'est enregistrée (voir `models/Visite.php` et la page « Confidentialité »). Les chiffres sont gardés
+`visites_conservation_jours` jours (730 par défaut, réglage de `config/config.php`). Les visites ne sont comptées qu'à
+partir de la mise à jour du schéma (`php scripts/installer.php`).
 
 ## 7. Installation réservée à une seule boutique
 

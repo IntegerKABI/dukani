@@ -1,7 +1,7 @@
 <?php
 /** Services communs à tous les modules : fichiers déposés, recherche d'articles, guide de style, plateforme. */
 class SocleControleur {
-    /** Sert une photo ou un justificatif à une personne autorisée de la même boutique (?page=fichier&id=…). */
+    /** Sert une photo ou un justificatif à une personne autorisée de la même boutique (fichier/<id>). */
     public function fichier(): void {
         exiger_connexion();
         $piece = Depot::trouver((int) ($_GET['id'] ?? 0));
@@ -23,7 +23,7 @@ class SocleControleur {
     }
 
     /**
-     * Recherche d'articles au fil de la saisie, par nom, référence ou code-barres (?page=articles-recherche&q=…) : JSON
+     * Recherche d'articles au fil de la saisie, par nom, référence ou code-barres (articles-recherche?q=…) : JSON
      * pour le sélecteur d'articles des ventes, achats et inventaires (assets/js/lignes.js).
      * Les prix d'achat et coûts ne sont renvoyés qu'aux personnes autorisées (couts.voir).
      */
@@ -50,10 +50,7 @@ class SocleControleur {
 
     /** Administration de la plateforme SaaS : liste des boutiques, suspension et réactivation. */
     public function plateforme(): void {
-        $u = exiger_connexion();
-        if (empty($u['plateforme'])) {
-            refuser_acces();
-        }
+        $this->exigerPlateforme();
         if (est_post()) {
             csrf_verifier();
             $id = (int) ($_POST['boutique_id'] ?? 0);
@@ -71,5 +68,40 @@ class SocleControleur {
             'boutiques' => Boutique::toutes($recherche, $pagination['par_page'], $pagination['decalage']),
             'recherche' => $recherche, 'pagination' => $pagination,
         ], 'Plateforme');
+    }
+
+    /**
+     * Statistiques des visites de la plateforme (models/Visite.php) sur une période, comparées à la période précédente
+     * de même durée. ?export=csv : les chiffres jour par jour (ou mois par mois).
+     */
+    public function visites(): void {
+        $this->exigerPlateforme();
+        $periode = periode_saisie('mois');
+        [$du, $au] = [$periode['du'], $periode['au']];
+        $courbe = Visite::courbe($du, $au);
+        if (($_GET['export'] ?? '') === 'csv') {
+            exporter_csv('visites_' . $du . '_' . $au, [$courbe['pas'] === 'mois' ? 'Mois' : 'Jour', 'Visiteurs du site public', 'Comptes actifs', 'Pages vues'],
+                         array_map(fn($p) => [$courbe['pas'] === 'mois' ? substr($p['debut'], 0, 7) : $p['debut'], $p['visiteurs'], $p['comptes'], $p['pages_vues']],
+                                   $courbe['points']));
+        }
+        vue('plateforme/visites', [
+            'periode' => $periode,
+            'totaux' => Visite::totaux($du, $au),
+            'precedent' => Visite::totaux(...Visite::periodePrecedente($du, $au)),
+            'courbe' => $courbe,
+            'pages' => Visite::pages($du, $au),
+            'provenances' => Visite::provenances($du, $au),
+            'appareils' => Visite::appareils($du, $au),
+            'boutiques' => Visite::boutiques($du, $au),
+        ], 'Visites');
+    }
+
+    /** Pages de l'administrateur de la plateforme : réservées au compte créé par scripts/creer_admin.php. */
+    private function exigerPlateforme(): array {
+        $u = exiger_connexion();
+        if (empty($u['plateforme'])) {
+            refuser_acces();
+        }
+        return $u;
     }
 }

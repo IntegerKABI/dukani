@@ -7,8 +7,7 @@
 ?>
 <details class="depliant espace-bas"<?= $periode['cle'] === 'libre' ? ' open' : '' ?>>
     <summary>Choisir des dates précises</summary>
-    <form method="get" action="<?= e(base_url()) ?>" class="depliant-corps">
-        <input type="hidden" name="page" value="<?= e($periode_page) ?>">
+    <form method="get" action="<?= e(url($periode_page)) ?>" class="depliant-corps">
         <?php foreach ($periode_params as $periode_cle => $periode_valeur): if ($periode_valeur === null || $periode_valeur === '' || $periode_valeur === 0) continue; ?>
         <input type="hidden" name="<?= e($periode_cle) ?>" value="<?= e($periode_valeur) ?>">
         <?php endforeach; ?>

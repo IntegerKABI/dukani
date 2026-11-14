@@ -5,7 +5,7 @@
     "lang": "fr",
     "dir": "ltr",
     "id": "./",
-    "start_url": "./?page=connexion",
+    "start_url": "./connexion",
     "scope": "./",
     "display": "standalone",
     "background_color": "#FFFFFF",

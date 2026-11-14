@@ -94,6 +94,7 @@
     $menu = menu_application();
     if (!empty($u['plateforme'])) {
         $menu[] = ['page' => 'plateforme', 'libelle' => 'Plateforme', 'icone' => 'boutique', 'actives' => ['plateforme'], 'compteur' => 0];
+        $menu[] = ['page' => 'plateforme-visites', 'libelle' => 'Visites', 'icone' => 'rapports', 'actives' => ['plateforme-visites'], 'compteur' => 0];
     }
     $accueil_app = page_d_accueil();
     $roles = array_map(fn($r) => Permission::ROLES_COURTS[$r] ?? ucfirst(str_replace('_', ' ', (string) $r)), (array) ($u['roles'] ?? []));

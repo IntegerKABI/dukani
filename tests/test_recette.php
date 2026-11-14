@@ -683,7 +683,7 @@ if (!function_exists('curl_init')) {
                 'depense-nouvelle' => ['depenses.gerer'], 'depense-action' => ['depenses.gerer'], 'depense-categories' => ['depenses.gerer'],
                 'agent-nouveau' => ['agents.gerer'], 'agent-action' => ['agents.gerer'],
                 'fournisseur-nouveau' => ['fournisseurs.gerer'], 'fournisseur-action' => ['fournisseurs.gerer'],
-                'parametres' => ['parametres.gerer'], 'utilisateur' => ['utilisateurs.gerer'], 'sauvegardes' => ['sauvegardes.gerer'],
+                'parametres' => ['parametres.gerer'], 'utilisateur' => ['utilisateurs.gerer'], 'sauvegarde' => ['sauvegardes.gerer'],
             ];
             $empreinte = fn() => (string) valeur_sql("SELECT CONCAT_WS('/', (SELECT COUNT(*) FROM caisse_mouvements), (SELECT COUNT(*) FROM stock_mouvements),
                 (SELECT COUNT(*) FROM ventes), (SELECT COUNT(*) FROM paiements), (SELECT COUNT(*) FROM retours), (SELECT COUNT(*) FROM reversements), (SELECT COUNT(*) FROM appros),
@@ -820,7 +820,7 @@ if (!function_exists('curl_init')) {
             ['parametres', [], [['parametres.gerer']]], ['parametres', ['onglet' => 'caisses'], [['parametres.gerer']]],
             ['utilisateurs', [], [['utilisateurs.gerer']]], ['utilisateur', ['id' => $ids['utilisateur']], [['utilisateurs.gerer']]],
             ['journal', [], [['journal.voir']]], ['journal', ['periode' => 'tout'], [['journal.voir']]], ['journal', ['periode' => 'tout', 'export' => 'csv'], [['journal.voir']], 'csv'],
-            ['sauvegardes', [], [['sauvegardes.gerer']]],
+            ['sauvegarde', [], [['sauvegardes.gerer']]],
         ];
         foreach (['a_preparer', 'prete', 'en_cours', 'livree', 'echec', 'retour'] as $statut) {
             $pages[] = ['livraison', ['id' => $ids["livraison_$statut"]], [['livraisons.voir']]];
@@ -891,13 +891,13 @@ if (!function_exists('curl_init')) {
                      && $navigateur->get('page-qui-n-existe-pas')['code'] === 404, "$role : fiche inexistante et page inconnue → 404 (ou 403 sans le droit)");
             if ($role === 'livreur') {
                 verifier($ouvertes === 2 && $refusees === count($pages) - 2, "livreur : 403 partout sauf ses pages (mes-livraisons, profil) — $refusees pages refusées sur " . count($pages));
-                verifier(preg_match_all('/[?&]page=ma-livraison&(?:amp;)?id=\d+/', $accueil['corps']) >= 1 && !preg_match('/[?&]page=(ventes|stock|caisse|clients|articles|rapports)\b/', $accueil['corps']),
+                verifier(preg_match_all('#/ma-livraison/\d+#', $accueil['corps']) >= 1 && !preg_match('#/(ventes|stock|caisse|clients|articles|rapports)[?"]#', $accueil['corps']),
                          'livreur : sa page d\'accueil liste ses missions et ne propose aucun lien vers les ventes, le stock, la caisse, les clients ou les rapports');
             }
         }
         $anonyme = new ClientHttp();
         $r = $anonyme->get('ventes');
-        verifier($r['code'] === 200 && str_contains($r['adresse'], 'page=connexion'), 'Sans connexion : une page de l\'application renvoie à la connexion');
+        verifier($r['code'] === 200 && str_contains($r['adresse'], '/connexion'), 'Sans connexion : une page de l\'application renvoie à la connexion');
     }
 }
 

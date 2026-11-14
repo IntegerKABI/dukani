@@ -21,8 +21,7 @@ $devise = $caisse['devise'];
 
 <?php $onglet = 'journal'; require __DIR__ . '/_onglets.php'; ?>
 
-<form method="get" action="<?= e(base_url()) ?>" class="outils">
-    <input type="hidden" name="page" value="caisse-journal">
+<form method="get" action="<?= e(url('caisse-journal')) ?>" class="outils">
     <select class="outils-filtre" name="caisse_id" aria-label="Caisse ou compte" data-envoi-auto>
         <?php foreach ($caisses as $c): ?>
         <option value="<?= (int) $c['id'] ?>"<?= (int) $c['id'] === (int) $caisse['id'] ? ' selected' : '' ?>><?= e($c['nom']) ?><?= $c['actif'] ? '' : ' (désactivée)' ?></option>

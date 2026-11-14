@@ -361,16 +361,16 @@ $page_saine = function (string $role, string $page, array $params = []) use ($ht
     $r = $http[$role]->get($page, $params);
     $erreurs = ClientHttp::erreursPhp($r['corps']);
     verifier($r['code'] === 200 && str_contains($r['corps'], '<h1') && !$erreurs,
-             "$role : ?page=$page" . ($params ? '&' . http_build_query($params) : '') . ' → 200 sans erreur PHP'
+             "$role : $page" . ($params ? '?' . http_build_query($params) : '') . ' → 200 sans erreur PHP'
              . ($r['code'] !== 200 ? " (code {$r['code']})" : '') . ($erreurs ? ' (' . $erreurs[0] . ')' : ''));
     return $r['corps'];
 };
 $refuse = function (string $role, string $page, array $params = []) use ($http): void {
     $r = $http[$role]->get($page, $params);
-    verifier($r['code'] === 403, "$role : ?page=$page → 403" . ($r['code'] !== 403 ? " (code {$r['code']})" : ''));
+    verifier($r['code'] === 403, "$role : $page → 403" . ($r['code'] !== 403 ? " (code {$r['code']})" : ''));
 };
 $flash = fn(array $r, string $type) => implode(' | ', array_column(array_filter(ClientHttp::flashs($r['corps']), fn($f) => $f['type'] === $type), 'message'));
-$identifiant = fn(array $r, string $page) => preg_match('/[?&]page=' . $page . '&id=(\d+)/', $r['adresse'], $m) ? (int) $m[1] : 0;
+$identifiant = fn(array $r, string $page) => preg_match('#/' . $page . '/(\d+)#', $r['adresse'], $m) ? (int) $m[1] : 0;
 
 $marque = 'Essai HTTP ' . strtoupper(bin2hex(random_bytes(3)));
 $code_barres = '99' . random_int(10000000000, 99999999999);
@@ -391,7 +391,7 @@ try {
     verifier($article_id > 0 && str_contains($flash($r, 'succes'), $marque) && !ClientHttp::erreursPhp($r['corps']), 'admin : article créé par le formulaire, redirigé vers sa fiche');
     $r = $http['admin']->post('article-nouveau', $saisie);
     verifier(str_contains($flash($r, 'info'), 'déjà enregistré') && $identifiant($r, 'article') === $article_id, 'Même jeton renvoyé (double clic) : aucun second article, retour à la même fiche');
-    egal(1, substr_count($http['admin']->get('articles', ['q' => $marque])['corps'], 'page=article&amp;id='), 'Un seul article de ce nom dans la liste');
+    egal(1, substr_count($http['admin']->get('articles', ['q' => $marque])['corps'], '/article/'), 'Un seul article de ce nom dans la liste');
 
     $r = $http['admin']->post('article-nouveau', ['jeton' => $http['admin']->jeton($page_saine('admin', 'article-nouveau')), 'designation' => $marque . ' bis'] + ['variantes' => [['taille' => 'S', 'couleur' => '', 'code_barres' => $code_barres, 'prix_achat' => '', 'prix_vente' => '9', 'seuil_alerte' => '']]] + $saisie);
     verifier(str_contains($flash($r, 'erreur'), 'déjà celui de') && str_contains($r['corps'], 'value="' . $marque . ' bis"') && !ClientHttp::erreursPhp($r['corps']),
@@ -401,14 +401,14 @@ try {
     // --- Photos : une vraie image est gardée, un faux fichier est refusé sans perdre l'article.
     $champs_modif = ['formulaire' => 'article-' . $article_id, 'designation' => $marque, 'reference' => '', 'categorie_id' => '', 'modele' => 'Test', 'description' => 'Avec photo'];
     $r = $http['admin']->post('article-modifier', ['jeton' => $http['admin']->jeton($page_saine('admin', 'article-modifier', ['id' => $article_id]))] + $champs_modif, ['id' => $article_id], ['photos[]' => $image]);
-    $photo_id = preg_match('/page=fichier&amp;id=(\d+)/', $r['corps'], $m) ? (int) $m[1] : 0;
+    $photo_id = preg_match('#/fichier/(\d+)#', $r['corps'], $m) ? (int) $m[1] : 0;
     verifier($photo_id > 0 && $flash($r, 'succes') !== '' && $flash($r, 'alerte') === '', 'admin : photo envoyée avec le formulaire, visible sur la fiche');
     $r = $http['admin']->get('fichier', ['id' => $photo_id]);
-    verifier($r['code'] === 200 && $r['type'] === 'image/png', 'La photo est servie par ?page=fichier (image/png)');
-    verifier(str_contains($http['admin']->get('articles', ['q' => $marque])['corps'], 'page=fichier&amp;id=' . $photo_id), 'Vignette de la première photo dans la liste');
+    verifier($r['code'] === 200 && $r['type'] === 'image/png', 'La photo est servie par la page « fichier » (image/png)');
+    verifier(str_contains($http['admin']->get('articles', ['q' => $marque])['corps'], '/fichier/' . $photo_id), 'Vignette de la première photo dans la liste');
     verifier($http['livreur']->get('fichier', ['id' => $photo_id])['code'] === 403, 'livreur : la photo d\'un article lui est refusée (403)');
     $r = $http['admin']->post('article-modifier', ['jeton' => $http['admin']->jeton($http['admin']->get('article-modifier', ['id' => $article_id])['corps'])] + $champs_modif, ['id' => $article_id], ['photos[]' => $faux]);
-    verifier(str_contains($flash($r, 'alerte'), 'Format non accepté') && $flash($r, 'succes') !== '' && substr_count($r['corps'], 'page=fichier&amp;id=') === 2,
+    verifier(str_contains($flash($r, 'alerte'), 'Format non accepté') && $flash($r, 'succes') !== '' && substr_count($r['corps'], '/fichier/') === 2,
              'Fichier qui n\'est pas une image : refusé, l\'article reste enregistré avec sa seule vraie photo');
 
     // --- Prix par HTTP : ignoré pour le magasinier (champ en lecture seule), accepté et affiché pour le propriétaire.
@@ -487,8 +487,8 @@ try {
     $http['admin']->get('article', ['id' => $article_id]);
     $r = $http['admin']->post('article-action', ['action' => 'archiver', 'id' => $article_id]);
     verifier(str_contains($flash($r, 'succes'), 'archivé') && str_contains($r['corps'], 'Article archivé'), 'admin : article archivé depuis sa fiche');
-    verifier(str_contains($http['admin']->get('articles', ['etat' => 'archives', 'q' => $marque])['corps'], 'page=article&amp;id=' . $article_id)
-             && !str_contains($http['admin']->get('articles', ['q' => $marque])['corps'], 'page=article&amp;id=' . $article_id), 'Il passe de l\'onglet « Actifs » à l\'onglet « Archivés »');
+    verifier(str_contains($http['admin']->get('articles', ['etat' => 'archives', 'q' => $marque])['corps'], '/article/' . $article_id)
+             && !str_contains($http['admin']->get('articles', ['q' => $marque])['corps'], '/article/' . $article_id), 'Il passe de l\'onglet « Actifs » à l\'onglet « Archivés »');
     $r = $http['admin']->post('article-action', ['action' => 'desarchiver', 'id' => $article_id]);
     verifier($flash($r, 'succes') !== '' && !str_contains($r['corps'], 'Article archivé'), 'admin : article remis en service');
     $r = $http['admin']->post('article-action', ['action' => 'archiver-variante', 'id' => $article_id, 'variante_id' => $variante_ids[1]]);

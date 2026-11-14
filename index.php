@@ -1,5 +1,5 @@
 <?php
-// Point d'entrée unique : ?page=… choisit le contrôleur et l'action (tables de routes dans config/routes/).
+// Point d'entrée unique : la page de l'adresse (/boutiques/ventes) choisit le contrôleur et l'action (config/routes/).
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
@@ -57,6 +57,24 @@ foreach (glob(__DIR__ . '/config/routes/*.php') as $fichier_routes) {
 }
 
 $page = page_courante();
+// Identifiant d'une fiche porté par le chemin (« vente/3 ») : les contrôleurs le lisent, comme avant, dans $_GET['id'].
+$id_du_chemin = chemin_demande()[1];
+if ($id_du_chemin !== null) {
+    $_GET['id'] = $id_du_chemin;
+}
+
+// Anciennes adresses (?page=vente&id=3 : favoris, liens déjà partagés) : renvoyées une fois pour toutes vers l'adresse
+// propre (vente/3). Un POST n'est jamais redirigé : le formulaire serait perdu.
+// « sauvegardes » est devenue « sauvegarde » : /sauvegardes est le dossier protégé des sauvegardes du serveur.
+if (isset($_GET['page']) && page_du_chemin() === '' && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+    $page = ['sauvegardes' => 'sauvegarde'][$page] ?? $page;
+    if (isset($routes[$page])) {
+        $params = $_GET;
+        unset($params['page']);
+        header('Location: ' . url($page, $params), true, 301);
+        exit;
+    }
+}
 if (!isset($routes[$page])) {
     page_introuvable();
 }
@@ -69,6 +87,9 @@ if (utilisateur()) {
 [$classe, $action] = $routes[$page];
 try {
     (new $classe())->$action();
+    // Mesure d'audience (models/Visite.php) : arrivée ici, l'action a affiché une page ; une redirection, un export ou une
+    // erreur ont terminé la requête avant. Visite::noter ne compte que les pages GET affichées en entier (code 200).
+    Visite::noter($page);
 } catch (ErreurMetier $e) {
     // Règle de gestion refusée (stock insuffisant, montant supérieur au solde…) : rien n'est enregistré,
     // le message est affiché et l'utilisateur revient au formulaire, sa saisie conservée.

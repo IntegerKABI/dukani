@@ -294,7 +294,7 @@ $filtre = Caisse::journal($usd, $aujourdhui, $aujourdhui, 'avance_agent', 'sorti
 egal(3, count($filtre['lignes']), 'Filtre par nature et par sens : les trois avances en dollars');
 egal(200, $filtre['sorties'], 'Total des lignes filtrées : 30 + 20 + 150 = 200 $');
 $lien = Caisse::lienOrigine($filtre['lignes'][0]);
-verifier($lien !== null && str_contains($lien['libelle'], 'Furaha Test') && str_contains((string) $lien['url'], 'page=agent'), 'Chaque mouvement renvoie à son opération d\'origine');
+verifier($lien !== null && str_contains($lien['libelle'], 'Furaha Test') && str_contains((string) $lien['url'], '/agent/'), 'Chaque mouvement renvoie à son opération d\'origine');
 
 section('Clôture quotidienne');
 connecter_comme('gerant');
@@ -402,7 +402,7 @@ if ($sonde['code'] !== 200) {
         $r = $clients[$role]->get($page, $params);
         $erreurs = ClientHttp::erreursPhp($r['corps']);
         verifier($r['code'] === 200 && str_contains($r['corps'], '<h1') && !$erreurs,
-                 "$role : ?page=$page" . ($params ? '&' . http_build_query($params) : '') . ' → 200 sans erreur PHP'
+                 "$role : $page" . ($params ? '?' . http_build_query($params) : '') . ' → 200 sans erreur PHP'
                  . ($r['code'] !== 200 ? " (code {$r['code']})" : '') . ($erreurs ? ' (' . $erreurs[0] . ')' : ''));
         return $r;
     };
@@ -415,12 +415,12 @@ if ($sonde['code'] !== 200) {
         $page_saine($role, 'caisse-journal', ['periode' => 'annee', 'sens' => 'sortie', 'nature' => 'depense']);
         $page_saine($role, 'depenses', ['periode' => 'annee', 'statut' => 'payee']);
         // Fiches : la première de chaque liste, s'il y en a une dans la boutique de démonstration.
-        if (preg_match('/page=depense&amp;id=(\d+)/', $listes['depenses'] . $clients[$role]->get('depenses', ['periode' => 'annee'])['corps'], $m)) {
+        if (preg_match('#/depense/(\d+)#', $listes['depenses'] . $clients[$role]->get('depenses', ['periode' => 'annee'])['corps'], $m)) {
             $page_saine($role, 'depense', ['id' => $m[1]]);
         }
-        if (preg_match('/page=agent&amp;id=(\d+)/', $listes['agents'], $m)) {
+        if (preg_match('#/agent/(\d+)#', $listes['agents'], $m)) {
             $fiche = $page_saine($role, 'agent', ['id' => $m[1]])['corps'];
-            if (preg_match('/page=remuneration&amp;id=(\d+)/', $fiche, $n)) {
+            if (preg_match('#/remuneration/(\d+)#', $fiche, $n)) {
                 $page_saine($role, 'remuneration', ['id' => $n[1]]);
             }
         }
@@ -436,12 +436,12 @@ if ($sonde['code'] !== 200) {
 
     foreach (['vendeur', 'livreur'] as $role) {
         foreach (['caisse', 'caisse-journal', 'caisse-cloture', 'caisse-clotures', 'depenses', 'depense-nouvelle', 'depense-categories', 'agents', 'agent-nouveau'] as $page) {
-            egal(403, $clients[$role]->get($page)['code'], "$role : ?page=$page → 403");
+            egal(403, $clients[$role]->get($page)['code'], "$role : $page → 403");
         }
     }
-    verifier(str_contains($listes['agents'], '<h1') && !str_contains($listes['agents'], 'page=agent-nouveau'), 'Gérant : voit la liste des agents, sans le bouton « Nouvel agent »');
-    egal(403, $clients['gerant']->get('agent-nouveau')['code'], 'Gérant : ?page=agent-nouveau → 403');
-    egal(403, $clients['gerant']->get('agent-modifier', ['id' => 1])['code'], 'Gérant : ?page=agent-modifier → 403');
+    verifier(str_contains($listes['agents'], '<h1') && !str_contains($listes['agents'], '/agent-nouveau'), 'Gérant : voit la liste des agents, sans le bouton « Nouvel agent »');
+    egal(403, $clients['gerant']->get('agent-nouveau')['code'], 'Gérant : « agent-nouveau » → 403');
+    egal(403, $clients['gerant']->get('agent-modifier', ['id' => 1])['code'], 'Gérant : « agent-modifier » → 403');
     // Envois refusés avant toute écriture (aucune donnée de la boutique de démonstration n'est modifiée).
     egal(403, $clients['gerant']->post('agent-action', ['action' => 'avance', 'agent_id' => 1, 'montant' => '1', 'jeton' => jeton()])['code'],
          'Gérant : envoyer une avance → 403');

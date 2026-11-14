@@ -439,7 +439,7 @@ if ($sonde['code'] !== 200) {
         $r = $clients[$role]->get($page, $params);
         $erreurs = ClientHttp::erreursPhp($r['corps']);
         verifier($r['code'] === 200 && str_contains($r['corps'], '<h1') && !$erreurs,
-                 "$role : ?page=$page" . ($params ? '&' . http_build_query($params) : '') . ' → 200 sans erreur PHP'
+                 "$role : $page" . ($params ? '?' . http_build_query($params) : '') . ' → 200 sans erreur PHP'
                  . ($r['code'] !== 200 ? " (code {$r['code']})" : '') . ($erreurs ? ' (' . $erreurs[0] . ')' : ''));
         return $r;
     };
@@ -447,10 +447,10 @@ if ($sonde['code'] !== 200) {
         $r = $clients[$role]->get($page, $params);
         if ($code === 403 && ($r['code'] === 404 || preg_match('/Class .{1,12}\w+Controleur.{1,12} not found/', $r['corps']))) {
             // Route ou contrôleur pas encore livré par son module : ni réussite ni échec, on le dit.
-            echo "    —     $role : ?page=$page → module pas encore livré (route ou contrôleur absent) : refus NON vérifié\n";
+            echo "    —     $role : $page → module pas encore livré (route ou contrôleur absent) : refus NON vérifié\n";
             return;
         }
-        verifier($r['code'] === $code, "$role : ?page=$page" . ($params ? '&' . http_build_query($params) : '') . " → $code"
+        verifier($r['code'] === $code, "$role : $page" . ($params ? '?' . http_build_query($params) : '') . " → $code"
                  . ($r['code'] !== $code ? " (obtenu : {$r['code']})" : ''));
     };
 
@@ -458,7 +458,7 @@ if ($sonde['code'] !== 200) {
     verifier(str_contains($mes['corps'], 'À reverser'), 'livreur : son reste à reverser est en tête de « Mes livraisons »');
     verifier(!preg_match('/co[uû]t de revient|prix d.achat|marge|solde de caisse/i', strip_tags($mes['corps'])),
              'livreur : « Mes livraisons » ne montre ni coût, ni marge, ni solde de caisse');
-    verifier(!str_contains($mes['corps'], 'page=clients') && !str_contains($mes['corps'], 'page=caisse') && !str_contains($mes['corps'], 'page=ventes'),
+    verifier(!preg_match('#/(clients|caisse|ventes)[?"]#', $mes['corps']),
              'livreur : son menu ne mène ni aux clients, ni à la caisse, ni aux ventes');
     foreach (['livraisons', 'reversements', 'ventes', 'caisse', 'articles', 'rapports', 'tableau', 'clients', 'stock'] as $page) {
         $code_attendu('livreur', $page, 403);
@@ -473,7 +473,7 @@ if ($sonde['code'] !== 200) {
     $r = $clients['livreur']->post('reversements', ['livreur_id' => 1, 'montant' => '5', 'devise' => 'USD', 'caisse_id' => 1]);
     verifier($r['code'] === 403, 'livreur : enregistrer un reversement → 403 (obtenu : ' . $r['code'] . ')');
     // Chaque mission du livreur de démonstration s'ouvre, sans coût ni marge.
-    if (preg_match_all('/page=ma-livraison&amp;id=(\d+)/', $mes['corps'], $m)) {
+    if (preg_match_all('#/ma-livraison/(\d+)#', $mes['corps'], $m)) {
         foreach (array_slice(array_unique($m[1]), 0, 3) as $id) {
             $fiche = $page_saine('livreur', 'ma-livraison', ['id' => $id]);
             verifier(str_contains($fiche['corps'], 'href="tel:+') && !preg_match('/co[uû]t|marge|prix d.achat/i', strip_tags($fiche['corps'])),
@@ -489,7 +489,7 @@ if ($sonde['code'] !== 200) {
     $page_saine('gerant', 'reversements');
     $code_attendu('gerant', 'livraison', 404, ['id' => 99999999]);
     $code_attendu('gerant', 'mes-livraisons', 403);
-    if (preg_match('/page=livraison&amp;id=(\d+)/', $liste['corps'], $m)) {
+    if (preg_match('#/livraison/(\d+)#', $liste['corps'], $m)) {
         $page_saine('gerant', 'livraison', ['id' => $m[1]]);
     } else {
         echo "    —     gérant : aucune livraison dans la boutique de démonstration, fiche NON ouverte par HTTP\n";
@@ -552,7 +552,7 @@ if (!$pret) {
             $r = $client->get($page, $params);
             $erreurs = ClientHttp::erreursPhp($r['corps']);
             verifier($r['code'] === 200 && str_contains($r['corps'], '<h1') && !$erreurs,
-                     "$qui : ?page=$page" . ($params ? '&' . http_build_query($params) : '') . ' → 200 sans erreur PHP'
+                     "$qui : $page" . ($params ? '?' . http_build_query($params) : '') . ' → 200 sans erreur PHP'
                      . ($r['code'] !== 200 ? " (code {$r['code']})" : '') . ($erreurs ? ' (' . $erreurs[0] . ')' : ''));
             return $r['corps'];
         };
@@ -584,7 +584,7 @@ if (!$pret) {
 
         // --- Livreur : sa liste, sa fiche mobile, et rien d'autre
         $html = $saine($lv, 'livreur', 'mes-livraisons');
-        verifier(str_contains($html, "page=ma-livraison&amp;id=$liv_h\"") && !str_contains($html, "page=ma-livraison&amp;id=$liv5\""),
+        verifier(str_contains($html, "/ma-livraison/$liv_h\"") && !str_contains($html, "/ma-livraison/$liv5\""),
                  'livreur : sa nouvelle mission est dans sa liste, pas la livraison non affectée');
         verifier(str_contains($html, 'À reverser') && str_contains($html, 'Livrées, à encaisser'), 'livreur : reste à reverser en tête, livraisons à encaisser signalées');
         $html = $saine($lv, 'livreur', 'ma-livraison', ['id' => $liv_h]);
@@ -607,7 +607,7 @@ if (!$pret) {
         verifier($r['code'] === 404 && livraison_test($liv_h)['statut'] === 'prete', 'autre livreur : départ de la mission d\'un collègue → 404, rien ne bouge');
         $r = $lv2->post('ma-livraison-action', ['id' => $liv4, 'action' => 'remettre', 'preuve_type' => 'signature', 'signataire' => 'Intrus']);
         verifier($r['code'] === 404 && livraison_test($liv4)['statut'] === 'en_cours', 'autre livreur : remise de la mission d\'un collègue → 404, rien ne bouge');
-        verifier(!str_contains($lv2->get('mes-livraisons')['corps'], 'page=ma-livraison&amp;id='), 'autre livreur : aucune mission dans sa liste');
+        verifier(!str_contains($lv2->get('mes-livraisons')['corps'], '/ma-livraison/'), 'autre livreur : aucune mission dans sa liste');
 
         // --- Départ, mauvais code, remise avec photo
         $stock = (int) Stock::variante($chemise)['stock_physique'];
@@ -652,7 +652,7 @@ if (!$pret) {
         $html = $saine($lv, 'livreur', 'ma-livraison', ['id' => $liv_h]);
         verifier(str_contains($texte($html), 'Livrée, mais pas entièrement payée') && str_contains($html, 'Non payé'), 'livreur : fiche « livrée, mais pas entièrement payée »');
         $html_gerant = $saine($g, 'gérant', 'livraison', ['id' => $liv_h]);
-        verifier(str_contains($texte($html_gerant), 'Livrée, mais pas entièrement payée') && str_contains($html_gerant, "page=fichier&amp;id=$photo"),
+        verifier(str_contains($texte($html_gerant), 'Livrée, mais pas entièrement payée') && str_contains($html_gerant, "/fichier/$photo"),
                  'gérant : fiche « livrée, mais pas entièrement payée », avec la photo de preuve');
         $jeton = $lv->jeton($html, 'id="encaisser"');
         $mouvements = mouvements_caisse_test();
@@ -716,7 +716,7 @@ if (!$pret) {
         $retour4 = Livraison::retourDe($liv4);
         verifier(livraison_test($liv4)['statut'] === 'retour' && $retour4 && $retour4['statut'] === 'declare', 'gérant : échec puis retour en boutique par les formulaires');
         $html = $saine($g, 'gérant, fiche en retour', 'livraison', ['id' => $liv4]);
-        verifier(str_contains($html, 'page=retour&amp;id=' . ($retour4['id'] ?? 0)), 'gérant : lien vers le contrôle du retour (module Ventes)');
+        verifier(str_contains($html, '/retour/' . ($retour4['id'] ?? 0)), 'gérant : lien vers le contrôle du retour (module Ventes)');
 
         // --- Toutes les fiches, dans chaque état
         foreach ([$liv => 'livrée (code)', $liv2 => 'retour contrôlé', $liv3 => 'livrée (signature), non payée', $liv5 => 'à préparer'] as $id => $etat) {

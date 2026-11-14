@@ -27,6 +27,9 @@ $conf_email = (string) config('contact_email');
         <div><dt>Les fichiers déposés</dt><dd>Photos d'articles, factures, reçus et preuves de remise. Ils sont rangés hors de portée du web et ne s'ouvrent qu'aux personnes autorisées de la boutique.</dd></div>
         <div><dt>Le journal</dt><dd>Les actions sensibles (connexions, prix, annulations, remboursements, ajustements de stock, clôtures, comptes, réglages) avec leur auteur, leur date et l'adresse IP d'où elles ont été faites.</dd></div>
         <div><dt>Les essais de connexion</dt><dd>Pour bloquer les tentatives répétées, une empreinte du numéro essayé et de l'adresse IP est gardée un jour au plus, sans le numéro ni l'adresse eux-mêmes.</dd></div>
+        <div><dt>La fréquentation</dt><dd>Pour suivre l'usage de la plateforme, chaque page affichée est comptée : le nom de la page (jamais son adresse complète ni une recherche), le jour, le type d'appareil (téléphone, tablette, ordinateur), le nom du site d'où vient le visiteur et, pour un compte connecté, sa boutique.
+            Un visiteur est reconnu pour la journée seulement, par une empreinte de son compte ou, hors connexion, de son adresse IP et de son navigateur, calculée avec une clé tirée au hasard chaque jour et détruite le lendemain : ni l'adresse IP ni le navigateur ne sont enregistrés, et personne ne peut ensuite relier ces chiffres à une personne ni suivre un visiteur d'un jour à l'autre.
+            Ces chiffres anonymes sont gardés <?= (int) round((int) (config('visites_conservation_jours') ?? 730) / 30.4) ?> mois au plus.</dd></div>
     </dl>
 
     <h2 class="espace-haut-grand">Sur votre appareil</h2>
@@ -46,11 +49,11 @@ $conf_email = (string) config('contact_email');
     <ul>
         <li><strong>Les personnes de la boutique</strong>, chacune selon son rôle : un vendeur ne voit ni les coûts ni les rapports, un livreur ne voit que ses livraisons. Les rôles sont attribués par le propriétaire de la boutique.</li>
         <li><strong>Aucune autre boutique</strong> : sur une installation qui en accueille plusieurs, chaque boutique est isolée des autres.</li>
-        <li><strong>L'administrateur de la plateforme</strong> voit, dans l'application, la liste des boutiques (nom, contact, nombre de comptes et de ventes, date de dernière activité) et peut suspendre l'accès d'une boutique. Il n'a pas d'écran pour consulter leurs données de gestion.</li>
+        <li><strong>L'administrateur de la plateforme</strong> voit, dans l'application, la liste des boutiques (nom, contact, nombre de comptes et de ventes, date de dernière activité) et peut suspendre l'accès d'une boutique. Il voit aussi les chiffres de fréquentation décrits plus haut (nombre de visiteurs et de pages vues, boutiques les plus actives). Il n'a pas d'écran pour consulter leurs données de gestion.</li>
         <li><strong>L'hébergeur</strong>, parce qu'il administre le serveur, a techniquement accès à la base de données et aux sauvegardes : c'est à lui que la boutique confie ses données.</li>
     </ul>
     <p>Les données ne sont ni vendues, ni louées, ni transmises à des tiers par le logiciel. <?= e($conf_nom) ?> n'envoie rien à ses auteurs, n'affiche pas de publicité
-       et ne contient aucun outil de mesure d'audience.</p>
+       et n'utilise aucun outil de mesure d'audience extérieur : la fréquentation est comptée par le logiciel lui-même, sur ce serveur, sans cookie.</p>
 
     <h2 class="espace-haut-grand">Vos données restent les vôtres</h2>
     <ul>
