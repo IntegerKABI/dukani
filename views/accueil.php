@@ -200,8 +200,8 @@ $accueil_raccourcis = array_merge(
                 Une même installation peut accueillir plusieurs boutiques : chacune a ses comptes et ses données, séparés des autres.
             </li>
         </ul>
-        <?php if (config('depot_source')): ?>
-        <p class="centre espace-haut-grand"><a href="<?= e(config('depot_source')) ?>" rel="noopener">Voir le code source <?= icone('fleche-droite', 18) ?></a></p>
+        <?php if ($depot = (string) config('depot_source')): ?>
+        <p class="centre espace-haut-grand"><a href="<?= e($depot) ?>" rel="noopener"><?= str_contains($depot, 'github.com') ? 'Voir le projet sur GitHub' : 'Voir le code source' ?> <?= icone('fleche-droite', 18) ?></a></p>
         <?php endif; ?>
     </div>
 </section>

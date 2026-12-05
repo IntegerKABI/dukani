@@ -15,8 +15,9 @@ $config = [
     // Contact affiché sur la page d'accueil et dans le pied de page (vide = non affiché).
     'contact_email' => '',
     'contact_whatsapp' => '',                 // format wa.me, sans « + »
-    // Adresse du dépôt du code source (lien « Code source » du pied de page ; vide = non affiché).
-    'depot_source' => '',
+    // Adresse du dépôt du code source (liens « Code source » de l'en-tête, du pied de page et de la section
+    // « Logiciel libre » de l'accueil ; vide = non affichés). Une version modifiée indique son propre dépôt.
+    'depot_source' => 'https://github.com/IntegerKABI/dukani',
     // Dossier des fichiers déposés (photos, justificatifs), hors du web. Vide = fichiers/ dans le projet en local,
     // ou dukani_fichiers à côté de public_html quand dukani.config.php existe (hébergement mutualisé).
     'dossier_fichiers' => '',

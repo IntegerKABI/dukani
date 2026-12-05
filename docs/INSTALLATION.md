@@ -173,7 +173,7 @@ revenez à la version précédente du code.
 | `fuseau` | fuseau horaire de l'application et de la base | `Africa/Lubumbashi` |
 | `inscriptions_ouvertes` | page « Créer ma boutique » ouverte | `true` |
 | `contact_email`, `contact_whatsapp` | contact affiché sur les pages publiques | vides |
-| `depot_source` | adresse du dépôt du code (lien « Code source ») | vide |
+| `depot_source` | adresse du dépôt du code (liens « Code source » ; vide = masqués) | `https://github.com/IntegerKABI/dukani` |
 | `dossier_fichiers` | dossier des fichiers déposés, hors du web | `fichiers/`, ou `dukani_fichiers` à côté de `public_html` |
 | `depot_taille_max` | taille maximale d'un fichier déposé (octets) | 8 Mo |
 | `dossier_sauvegardes` | dossier des sauvegardes | `sauvegardes/` à côté du dossier des fichiers |

@@ -12,7 +12,9 @@ return [
     'inscriptions_ouvertes' => true,
     'contact_email' => '',
     'contact_whatsapp' => '',
-    'depot_source' => '',
+    // Dépôt du code source : laisser 'https://github.com/IntegerKABI/dukani' (valeur par défaut), ou l'adresse
+    // de votre propre dépôt si vous diffusez une version modifiée ; '' masque les liens « Code source ».
+    'depot_source' => 'https://github.com/IntegerKABI/dukani',
     // Sauvegardes (scripts/sauvegarder.php, voir docs/SAUVEGARDE.md). Dossier : vide = sauvegardes/ à côté du dossier
     // des fichiers déposés ; indiquez de préférence un dossier hors du site. Nombre de sauvegardes gardées : 14 par défaut.
     'dossier_sauvegardes' => '',
