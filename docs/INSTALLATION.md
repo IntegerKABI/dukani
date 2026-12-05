@@ -164,6 +164,28 @@ Après une mise à jour, les téléphones et postes reçoivent seuls les nouveau
 porte sa date de modification dans son adresse). En cas de problème : restaurez la sauvegarde (`docs/SAUVEGARDE.md`) et
 revenez à la version précédente du code.
 
+### 8.1 Déploiement automatique à chaque push (Hostinger)
+
+Quand le dépôt est relié au site par hPanel › Avancé › Git (point 1 de la section 3.1), l'hébergeur peut faire le
+`git pull` tout seul à chaque push sur GitHub :
+
+1. Dans hPanel › Avancé › Git, sur la ligne du dépôt, ouvrez **Déploiement automatique** et copiez l'adresse proposée
+   (`https://webhooks.hostinger.com/deploy/…`). Gardez-la pour vous : quiconque la connaît peut déclencher un pull.
+2. Sur GitHub, dans le dépôt : Settings › Webhooks › Add webhook. *Payload URL* : l'adresse copiée ; *Content type* :
+   `application/json` ; événement : *Just the push event* ; cochez *Active*.
+3. Vérifiez : GitHub envoie aussitôt un *ping*, qui doit apparaître dans *Recent Deliveries* avec le code 200. Après le
+   push suivant, la livraison `push` doit elle aussi répondre 200 et hPanel › Git afficher le nouveau commit.
+
+Ce que fait ce déploiement, et ce qu'il ne fait pas :
+
+- Il récupère la branche configurée dans hPanel (`main`), quelle que soit la branche poussée. **Un push sur `main` part
+  donc en production aussitôt** : lancez `php tests/lancer.php` avant de pousser.
+- Les fichiers que le dépôt ne suit pas sont conservés (`config/config.local.php`, `dukani.config.php`, fichiers déposés,
+  sauvegardes). Une modification faite à la main sur le serveur à un fichier suivi est en revanche écrasée.
+- Il ne sauvegarde pas la base et ne lance pas `installer.php`. Quand une mise à jour touche `sql/schema.sql`, faites une
+  sauvegarde avant de pousser, puis lancez `php scripts/installer.php` sur le serveur (en SSH, ou par une tâche Cron
+  ponctuelle à supprimer ensuite) : sans cela, le nouveau code tourne sur l'ancien schéma.
+
 ## 9. Tous les réglages (`config/config.php`)
 
 | Clé | Rôle | Défaut |
